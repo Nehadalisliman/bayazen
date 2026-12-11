@@ -74,6 +74,12 @@ class UploadVideoController extends GetxController with StateMixin {
 
     try {
       final firebaseService = FirebaseService();
+      var currentUser = firebaseService.currentUser;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? savedEmail = prefs.getString('email');
+      String currentEmail = (savedEmail ?? currentUser?.email ?? '').toLowerCase();
+      String currentUid = currentUser?.uid ?? '';
+
       await firebaseService.addDocument('videos', {
         'title': title ?? 'فيديو تعليمي',
         'description': description ?? '',
@@ -81,6 +87,9 @@ class UploadVideoController extends GetxController with StateMixin {
         'chapter': chapter ?? '',
         'library': library_title ?? '',
         'link': videoPath,
+        'teacherEmail': currentEmail,
+        'teacherUid': currentUid,
+        'createdAt': DateTime.now().toIso8601String(),
       });
     } catch (firebaseErr) {
       log("Firebase video add error: $firebaseErr");

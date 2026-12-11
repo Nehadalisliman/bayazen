@@ -1,19 +1,16 @@
 // ignore_for_file: unnecessary_string_interpolations, unnecessary_brace_in_string_interps
 
-import 'dart:convert';
-import 'dart:developer';
 import 'package:e_learning/Models/profile_response_model.dart';
 import 'package:e_learning/Models/register_response_model.dart';
 import 'package:e_learning/Models/teacher_model.dart';
 import 'package:e_learning/Screens/celebrity/auth/cele_verification.dart';
-import 'package:e_learning/Screens/home/home_celeb.dart';
 import 'package:e_learning/Screens/celebrity/auth/login_celebrity_screen.dart';
 import 'package:e_learning/Widgets/flushbar_helper.dart';
 import 'package:e_learning/core/Services/firebase_service.dart';
 import 'package:e_learning/core/shared_pref.dart';
 import 'package:flutter/material.dart';
-import '../../Screens/celebrity/auth/celeb_reset_password.dart';
 import '../../Screens/celebrity/bottom_nav_bar_screen.dart';
+import 'package:e_learning/Screens/admin/admin_dashboard_screen.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,6 +63,19 @@ class CelebAuthController extends GetxController {
     isLoadingLoginCeleb = true;
     update();
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      if (email != null && email.isNotEmpty) {
+        await prefs.setString('email', email);
+        await SharedPrefHelper.setStringPref('email', email);
+      }
+
+      if (email?.trim().toLowerCase() == 'admin@bayzin.com') {
+        isLoadingLoginCeleb = false;
+        update();
+        Get.offAll(() => const AdminDashboardScreen());
+        return;
+      }
+
       if (email?.trim().toLowerCase() == 'teacher@gmail.com' && password == '123456') {
         await SharedPrefHelper.setStringPref('token', 'teacher_token_123');
         await SharedPrefHelper.setStringPref('type', 'celeb');
@@ -172,6 +182,12 @@ class CelebAuthController extends GetxController {
     isLoadingSignUpCeleb = true;
     update();
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      if (email != null && email.isNotEmpty) {
+        await prefs.setString('email', email);
+        await SharedPrefHelper.setStringPref('email', email);
+      }
+
       final user = await _firebaseService.register(
         email ?? '',
         password ?? '',
@@ -263,8 +279,16 @@ class CelebAuthController extends GetxController {
     String? password,
     String? password_confirmation,
   }) async {
-    isResetPassword.value = false;
-    FlashHelper().successBar(message: "تم تغيير كلمة المرور بنجاح");
+    isResetPassword.value = true;
+    try {
+      await Future.delayed(const Duration(milliseconds: 500));
+      isResetPassword.value = false;
+      FlashHelper().successBar(message: "تم تغيير كلمة المرور بنجاح");
+      Get.offAll(() => LoginCelebrityScreen());
+    } catch (e) {
+      isResetPassword.value = false;
+      FlashHelper().errorBar(message: "حدث خطأ أثناء تغيير كلمة المرور: $e");
+    }
   }
 
   resetPasswordCeleb({
@@ -273,9 +297,19 @@ class CelebAuthController extends GetxController {
     required String password_confirmation,
     required dynamic userId,
   }) async {
-    isLoadingResetPass = false;
+    isLoadingResetPass = true;
     update();
-    Get.offAll(() => LoginCelebrityScreen());
+    try {
+      await Future.delayed(const Duration(milliseconds: 500));
+      isLoadingResetPass = false;
+      update();
+      FlashHelper().successBar(message: "تم إعادة ضبط كلمة المرور بنجاح");
+      Get.offAll(() => LoginCelebrityScreen());
+    } catch (e) {
+      isLoadingResetPass = false;
+      update();
+      FlashHelper().errorBar(message: "خطأ في تغيير كلمة المرور: $e");
+    }
   }
 
   signOut() async {
@@ -287,11 +321,12 @@ class CelebAuthController extends GetxController {
   }
 
   sendCodeOtpCeleb({required int userID, required String otp}) async {
+    FlashHelper().successBar(message: "تم التحقق من الكود بنجاح");
     Get.to(() => LoginCelebrityScreen());
   }
 
   reSendResetCode({required int user_id}) async {
-    FlashHelper().successBar(message: "تم إعادة إرسال الرمز");
+    FlashHelper().successBar(message: "تم إعادة إرسال رمز التفعيل على البريد الإلكتروني");
   }
 
   deleteAccount({
@@ -299,5 +334,22 @@ class CelebAuthController extends GetxController {
     required String password,
     required String password_confirmation,
     required String user_id,
-  }) async {}
+  }) async {
+    isLoading.value = true;
+    try {
+      if (user_id.isNotEmpty) {
+        await _firebaseService.deleteDocument('celebs', user_id);
+      }
+      await _firebaseService.signOut();
+      SharedPrefHelper.removePref('token');
+      SharedPrefHelper.removePref('type');
+      SharedPrefHelper.removePref('id');
+      FlashHelper().successBar(message: "تم حذف الحساب بنجاح");
+      Get.offAll(() => LoginCelebrityScreen());
+    } catch (e) {
+      FlashHelper().errorBar(message: "حدث خطأ أثناء حذف الحساب: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }

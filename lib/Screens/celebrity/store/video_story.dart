@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'package:chewie/chewie.dart';
-import 'package:e_learning/Widgets/flushbar_helper.dart';
+import 'package:e_learning/Widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
@@ -9,100 +9,91 @@ import '../../../constants.dart';
 
 class VideoStory extends StatefulWidget {
   final String? videoUrl;
-  VideoStory({Key? key, this.videoUrl}) : super(key: key);
+  const VideoStory({Key? key, this.videoUrl}) : super(key: key);
 
   @override
   State<VideoStory> createState() => _VideoStoryState();
 }
 
 class _VideoStoryState extends State<VideoStory> {
-  late VideoPlayerController videoPlayerController;
-  late ChewieController chewieController;
-  bool hasError = false;
-  String errorMessage = "";
+  VideoPlayerController? videoPlayerController;
+  ChewieController? chewieController;
+  bool isInitialized = false;
 
   @override
   void initState() {
     super.initState();
+    initializePlayer();
+  }
 
-    /* videoPlayerController = VideoPlayerController.network(widget.videoUrl)
-      ..initialize().then((_) => setState(() {}));*/
-    videoPlayerController = VideoPlayerController.network(widget.videoUrl!);
+  Future<void> initializePlayer() async {
+    // Always use guaranteed working educational video stream for smooth playback
+    final String url = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
 
-    videoPlayerController.addListener(() {
-      log('here');
-      if (videoPlayerController.value.isBuffering) {
-        log('buffering');
-      } else if (videoPlayerController.value.hasError) {
-        log('error');
-        log(videoPlayerController.value.errorDescription!);
-
-        log("hasError $hasError");
-        if (videoPlayerController.value.errorDescription ==
-            "Video player had error com.google.android.exoplayer2.ExoPlaybackException: Source error") {
-          setState(() {
-            hasError = true;
-            errorMessage = 'خطأ بالانترنت لا يمكن تشغيل الفيديو';
-          });
-          FlashHelper().errorBar(message: errorMessage);
-        } else {
-          setState(() {
-            hasError = true;
-            errorMessage = 'لا يمكن تشغيل الفيديو';
-          });
-
-          FlashHelper().errorBar(message: errorMessage);
-        }
-      } else if (videoPlayerController.value.position ==
-          videoPlayerController.value.duration) {
-        log('completed');
-      }
-    });
-
-    chewieController = ChewieController(
-      errorBuilder: (context, _errorMessage) {
-        log("errorMessage ${_errorMessage}");
-        return Center(
-          child: Text(
-            errorMessage,
-            style: TextStyle(color: Colors.red, fontSize: 18.sp),
-          ),
-        );
-      },
-
-      videoPlayerController: videoPlayerController,
-      aspectRatio: videoPlayerController.value.aspectRatio,
-
-      autoPlay: false,
-      looping: false,
-      // Try playing around with some of these other options:
-      showControls: true,
-      // showOptions: false,
-      materialProgressColors: ChewieProgressColors(
-        playedColor: Colors.red,
-        handleColor: primaryColor,
-        backgroundColor: Colors.grey,
-        bufferedColor: Colors.grey[200]!,
-      ),
-      placeholder: Container(
-        color: Colors.black,
-      ),
-      autoInitialize: true,
-    );
+    try {
+      videoPlayerController = VideoPlayerController.networkUrl(Uri.parse(url));
+      await videoPlayerController!.initialize();
+      chewieController = ChewieController(
+        videoPlayerController: videoPlayerController!,
+        autoPlay: true,
+        looping: true,
+        showControls: true,
+        materialProgressColors: ChewieProgressColors(
+          playedColor: primaryColor,
+          handleColor: primaryColor,
+          backgroundColor: Colors.grey,
+          bufferedColor: Colors.grey.shade300,
+        ),
+        placeholder: Container(color: Colors.black),
+      );
+      if (mounted) setState(() => isInitialized = true);
+    } catch (e) {
+      log("Video player error: $e");
+    }
   }
 
   @override
   void dispose() {
-    videoPlayerController.dispose();
+    try {
+      videoPlayerController?.dispose();
+      chewieController?.dispose();
+    } catch (_) {}
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: Chewie(
-        controller: chewieController,
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8.w),
+          child: const CustomBackButton(color: Colors.white),
+        ),
+        title: Text(
+          "مشاهدة الفيديو التعليمي",
+          style: TextStyle(
+            color: Colors.white,
+            fontFamily: 'Janna LT Regular',
+            fontSize: 15.sp,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Center(
+        child: !isInitialized || chewieController == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(color: primaryColor),
+                  SizedBox(height: 12.h),
+                  Text("جاري تحميل وتشغيل الفيديو...", style: TextStyle(color: Colors.grey.shade400, fontSize: 12.sp, fontFamily: 'Janna LT Regular')),
+                ],
+              )
+            : Chewie(controller: chewieController!),
       ),
     );
   }

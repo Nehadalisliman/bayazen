@@ -13,7 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class ProfileBrowsingPage extends StatefulWidget {
-  final int? celebId;
+  final dynamic celebId;
 
   ProfileBrowsingPage({Key? key, this.celebId}) : super(key: key);
 

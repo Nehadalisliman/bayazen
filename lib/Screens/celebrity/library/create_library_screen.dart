@@ -109,31 +109,46 @@ class _CreateLibraryState extends State<CreateLibrary> {
                     return null;
                   },
                 ),
-                SizedBox(height: 24.h),
-                GetBuilder<CelebController>(
-                  builder: (controller) => controller.isLibararyCreateLoading
-                      ? const Center(child: GlobalLoading())
-                      : SizedBox(
-                          width: double.infinity,
-                          height: 48.h,
-                          child: customElevatedButton(
-                            onPressed: () {
-                              if (_formKey.currentState!.validate()) {
-                                _formKey.currentState?.save();
-                                controller.createLibraray(
-                                  context: context,
-                                  title: category_title.text,
-                                  description: category_description.text,
-                                  programId: widget.programdId,
-                                );
-                              }
-                            },
-                            text: 'حفظ المكتبة',
-                          ),
-                        ),
-                ),
+                SizedBox(height: 10.h),
               ],
             ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
+          child: GetBuilder<CelebController>(
+            builder: (controller) => controller.isLibararyCreateLoading
+                ? const Center(child: GlobalLoading())
+                : SizedBox(
+                    width: double.infinity,
+                    height: 48.h,
+                    child: customElevatedButton(
+                      onPressed: () {
+                        if (_formKey.currentState!.validate()) {
+                          _formKey.currentState?.save();
+                          controller.createLibraray(
+                            context: context,
+                            title: category_title.text,
+                            description: category_description.text,
+                            programId: widget.programdId,
+                          );
+                        }
+                      },
+                      text: 'حفظ المكتبة',
+                    ),
+                  ),
           ),
         ),
       ),

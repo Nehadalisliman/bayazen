@@ -28,15 +28,16 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool isSecure = secureText ?? false;
     return TextFormField(
-      maxLines: maxLines,
+      maxLines: isSecure ? 1 : maxLines,
       // initialValue: initialValue,
       controller: controller,
       // enabled: true,
       // validator: validator,
       cursorColor: Colors.grey,
       textAlign: TextAlign.right,
-      obscureText: secureText ?? false,
+      obscureText: isSecure,
       textInputAction: textInputAction ?? TextInputAction.done,
       onChanged: onChanged,
       textDirection: TextDirection.rtl,

@@ -3,6 +3,7 @@ import 'package:e_learning/core/Services/firebase_service.dart';
 import 'package:e_learning/core/global/globalloading.dart';
 import 'package:e_learning/constants.dart';
 import 'package:e_learning/Screens/celebrity/store/video_story.dart';
+import 'package:e_learning/Screens/student/student_exam_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -29,31 +30,21 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
     isLoading.value = true;
     try {
       var firestoreChannels = await _firebaseService.getCollection('celebs');
-      if (firestoreChannels.isNotEmpty) {
-        channels.assignAll(firestoreChannels);
-      } else {
-        // Fallback demo channels if Firestore is empty
-        channels.assignAll([
-          {
-            'name': 'د. أحمد الشريف',
-            'occupation': 'خبير البرمجة وتطوير الويب',
-            'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500&auto=format&fit=crop',
-            'bio': 'أستاذ علوم الحاسب وتطوير البرمجيات بخبرة أكثر من 10 سنوات.',
-          },
-          {
-            'name': 'م. سارة علي',
-            'occupation': 'مهندسة واجهات المستخدم UI/UX',
-            'image': 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=500&auto=format&fit=crop',
-            'bio': 'متخصصة في تصميم التجارب الرقمية وتطبيقات الموبايل الحديثة.',
-          },
-          {
-            'name': 'أ. محمد عبد الله',
-            'occupation': 'خبير الذكاء الاصطناعي',
-            'image': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=500&auto=format&fit=crop',
-            'bio': 'باحث في تقنيات الذكاء الاصطناعي وتعلم الآلة.',
-          },
-        ]);
+      var usersList = await _firebaseService.getCollection('users');
+
+      List<Map<String, dynamic>> combined = [];
+      for (var c in firestoreChannels) {
+        combined.add(c);
       }
+      for (var u in usersList) {
+        if (u['type'] == 'celeb' || u['specialization'] != null || u['occupation'] != null) {
+          if (!combined.any((item) => (item['email'] ?? '').toString().toLowerCase() == (u['email'] ?? '').toString().toLowerCase())) {
+            combined.add(u);
+          }
+        }
+      }
+
+      channels.assignAll(combined);
     } catch (e) {
       print("Error loading channels: $e");
     } finally {
@@ -427,6 +418,66 @@ class PlaylistVideosScreen extends StatelessWidget {
   final Map<String, dynamic> playlistData;
   const PlaylistVideosScreen({Key? key, required this.playlistData}) : super(key: key);
 
+  void _showExamsDialog(BuildContext context) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    try {
+      final firebaseService = FirebaseService();
+      final assignments = await firebaseService.getCollection('assignments');
+      Navigator.pop(context); // close loader
+
+      final exams = assignments.where((a) => a['type'] == 'image_exam').toList();
+
+      if (exams.isEmpty) {
+        Get.snackbar("تنبيه", "لا توجد امتحانات مصورة مضافة حالياً من المدرس", backgroundColor: Colors.orange, colorText: Colors.white);
+        return;
+      }
+
+      Get.bottomSheet(
+        Container(
+          padding: EdgeInsets.all(20.w),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("الامتحانات والواجبات المصورة", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular', color: Colors.black87)),
+              SizedBox(height: 12.h),
+              SizedBox(
+                height: 250.h,
+                child: ListView.builder(
+                  itemCount: exams.length,
+                  itemBuilder: (context, index) {
+                    final exam = exams[index];
+                    return ListTile(
+                      leading: Icon(Icons.assignment_rounded, color: primaryColor),
+                      title: Text(exam['title'] ?? 'اختبار', style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular')),
+                      subtitle: Text(exam['description'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Get.to(() => StudentExamScreen(examData: exam));
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      Navigator.pop(context);
+      Get.snackbar("خطأ", e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final List videos = playlistData['videos'] ?? [];
@@ -446,6 +497,11 @@ class PlaylistVideosScreen extends StatelessWidget {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: Icon(Icons.image_rounded, color: primaryColor),
+            tooltip: 'امتحانات الصور والواجبات',
+            onPressed: () => _showExamsDialog(context),
+          ),
           IconButton(
             icon: Icon(Icons.assignment_turned_in_outlined, color: primaryColor),
             tooltip: 'امتحان المنهج الشامل',

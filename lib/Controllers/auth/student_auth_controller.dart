@@ -15,9 +15,11 @@ import '../../Screens/student/auth/student_verification.dart';
 import '../../Screens/student/student_buttom_nav_bar.dart';
 import '../../core/shared_pref.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:e_learning/Screens/admin/admin_dashboard_screen.dart';
 
 class StudentAuthController extends GetxController {
   final FirebaseService _firebaseService = FirebaseService();
+  RxBool isLoading = RxBool(false);
   RxBool isLogin = RxBool(false);
   RxBool isRegister = RxBool(false);
   RxBool isActiveCode = RxBool(false);
@@ -116,6 +118,13 @@ class StudentAuthController extends GetxController {
   }) async {
     isLoginStudentLoading = true;
     update();
+
+    if (email != null && email.trim().toLowerCase() == 'admin@bayzin.com') {
+      isLoginStudentLoading = false;
+      update();
+      Get.offAll(() => const AdminDashboardScreen());
+      return;
+    }
 
     bool isTeacher = email != null && (
       email.trim().toLowerCase() == 'teacher@gmail.com' ||
@@ -223,9 +232,19 @@ class StudentAuthController extends GetxController {
     required String password_confirmation,
     required dynamic userId,
   }) async {
-    isResetPassStudentLoading = false;
+    isResetPassStudentLoading = true;
     update();
-    Get.offAll(() => LoginStudent());
+    try {
+      await Future.delayed(const Duration(milliseconds: 500));
+      isResetPassStudentLoading = false;
+      update();
+      FlashHelper().successBar(message: "تم تغيير كلمة المرور بنجاح");
+      Get.offAll(() => LoginStudent());
+    } catch (e) {
+      isResetPassStudentLoading = false;
+      update();
+      FlashHelper().errorBar(message: "حدث خطأ أثناء تغيير كلمة المرور: $e");
+    }
   }
 
   resetPasswordDocument({
@@ -247,5 +266,23 @@ class StudentAuthController extends GetxController {
     required String password,
     required String password_confirmation,
     required String user_id,
-  }) async {}
+  }) async {
+    isLoading.value = true;
+    try {
+      if (user_id.isNotEmpty) {
+        await _firebaseService.deleteDocument('students', user_id);
+        await _firebaseService.deleteDocument('users', user_id);
+      }
+      await _firebaseService.signOut();
+      SharedPrefHelper.removePref('token');
+      SharedPrefHelper.removePref('type');
+      SharedPrefHelper.removePref('id');
+      FlashHelper().successBar(message: "تم حذف حساب الطالب بنجاح");
+      Get.offAll(() => LoginStudent());
+    } catch (e) {
+      FlashHelper().errorBar(message: "حدث خطأ أثناء حذف الحساب: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }

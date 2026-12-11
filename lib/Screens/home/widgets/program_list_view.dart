@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:e_learning/Widgets/app_image.dart';
 import 'package:e_learning/Screens/celebrity/library/library_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -59,27 +59,12 @@ class _ProgramListViewState extends State<ProgramListView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CachedNetworkImage(
+                      AppImage(
                         height: 90.h,
                         width: double.infinity,
-                        fit: BoxFit.fill,
+                        fit: BoxFit.cover,
                         imageUrl: controller.programsData[index].image,
-                        imageBuilder: (context, imageProvider) => Container(
-                          height: 90.h,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12.r),
-                              image: DecorationImage(
-                                  fit: BoxFit.fill, image: imageProvider)),
-                        ),
-                        placeholder: (context, url) => const Center(
-                            child: CircularProgressIndicator(
-                          color: Colors.blue,
-                          strokeWidth: 1,
-                        )),
-                        errorWidget: (context, url, error) =>
-                            const Icon(Icons.error),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
 
                       SizedBox(
@@ -159,7 +144,7 @@ class _ProgramListViewState extends State<ProgramListView> {
                 children: [
                   IconButton(
                       onPressed: () {
-                        Navigator.pop(context);
+                        Get.back();
                       },
                       icon: Icon(
                         Icons.close,
@@ -169,27 +154,12 @@ class _ProgramListViewState extends State<ProgramListView> {
                   SizedBox(
                     height: 5,
                   ),
-                  CachedNetworkImage(
-                    height: 90.h,
+                  AppImage(
+                    height: 130.h,
                     width: double.infinity,
-                    fit: BoxFit.fill,
+                    fit: BoxFit.cover,
                     imageUrl: controller.programsData[index].image,
-                    imageBuilder: (context, imageProvider) => Container(
-                      height: 130.h,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10.r),
-                          image: DecorationImage(
-                              fit: BoxFit.fill, image: imageProvider)),
-                    ),
-                    placeholder: (context, url) => const Center(
-                        child: CircularProgressIndicator(
-                      color: Colors.blue,
-                      strokeWidth: 1,
-                    )),
-                    errorWidget: (context, url, error) =>
-                        const Icon(Icons.error),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
 
                   SizedBox(

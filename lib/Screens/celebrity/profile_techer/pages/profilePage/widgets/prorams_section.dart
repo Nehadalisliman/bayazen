@@ -17,26 +17,36 @@ class ProgramsSection extends StatelessWidget {
   final bool isBrowsing;
   final int? celebId;
   final String? userType;
-  ProgramsSection(
-      {Key? key, this.isBrowsing = false, this.celebId, this.userType})
-      : super(key: key);
 
-  var controller = Get.find<CelebController>();
-  var celebBrowsingController = Get.find<BrowsingController>();
+  ProgramsSection({
+    Key? key,
+    this.isBrowsing = false,
+    this.celebId,
+    this.userType,
+  }) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
-    print("celebToken ${userToken}");
+    CelebController? controller = Get.isRegistered<CelebController>()
+        ? Get.find<CelebController>()
+        : Get.put(CelebController());
+
+    BrowsingController? celebBrowsingController = Get.isRegistered<BrowsingController>()
+        ? Get.find<BrowsingController>()
+        : Get.put(BrowsingController());
+
+    List celebPrograms = isBrowsing
+        ? (celebBrowsingController?.celebrityProgramData ?? [])
+        : (controller?.celebrityProgramData ?? []);
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if ((isBrowsing &&
-                celebBrowsingController.celebrityProgramData != []) ||
-            controller.celebrityProgramData != [])
+        if (celebPrograms.isNotEmpty)
           Container(
             alignment: Alignment.centerRight,
-            padding: EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.only(right: 10),
             child: CustomTextWidget(
               title: "برامج اكتشف مدينة بايزين",
               titleTextStyle: TextStyle(
@@ -47,115 +57,53 @@ class ProgramsSection extends StatelessWidget {
             ),
           ),
         SizedBox(height: 10.sp),
-        isBrowsing
-            ? !celebBrowsingController.celebrityProgramData.isEmpty
-                ? SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: celebBrowsingController.celebrityProgramData
-                            .map((program) {
-                          if (userType != 'celeb') {
-                            if (program.name == "مجلة بادئة القصص") {
-                              return SizedBox.shrink();
-                            } else {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10.0),
-                                child: ProgramSectionItem(
-                                  title: program.name ?? "لا يوجد اسم",
-                                  image: program.image,
-                                  onClick: () {
-                                    Get.to(CustomSwitchState(
-                                      isBrowsing: true,
-                                      celebId: celebId,
-                                      programID: program.id,
-                                      programTitle: program.name,
-                                    ));
-                                  },
-                                ),
-                              );
-                            }
-                          }
-                          return Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: ProgramSectionItem(
-                              title: program.name ?? "لا يوجد اسم",
-                              image: program.image,
-                              onClick: () {
-                                if (program.name == "مجلة بادئة القصص") {
-                                  Get.to(StoryProfile(
-                                    isBrowsing: true,
-                                    celebId: celebId,
-                                  ));
-                                  return;
-                                }
-                                Get.to(CustomSwitchState(
-                                  isBrowsing: true,
+        celebPrograms.isNotEmpty
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: celebPrograms.map((program) {
+                    final pId = program.id is int ? program.id : int.tryParse(program.id.toString()) ?? 1;
+                    if (isBrowsing && userType != 'celeb' && program.name == "مجلة بادئة القصص") {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: ProgramSectionItem(
+                        title: program.name ?? "لا يوجد اسم",
+                        image: program.image ?? "",
+                        onClick: () {
+                          if (program.name == "مجلة بادئة القصص") {
+                            Get.to(() => StoryProfile(
+                                  isBrowsing: isBrowsing,
                                   celebId: celebId,
-                                  programID: program.id,
-                                  programTitle: program.name,
                                 ));
-                              },
-                            ),
-                          );
-                        }).toList()),
-                  )
-                : Padding(
-                    padding: EdgeInsets.only(right: 10),
-                    child: Text(
-                      "لا يوجد برامج مشارك فيها",
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.bold,
+                            return;
+                          }
+                          Get.to(() => CustomSwitchState(
+                                isBrowsing: isBrowsing,
+                                celebId: celebId,
+                                programID: pId,
+                                programTitle: program.name,
+                              ));
+                        },
                       ),
-                    ),
-                  )
-            : !controller.celebrityProgramData.isEmpty
-                ? SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children:
-                            controller.celebrityProgramData.map((program) {
-                          return Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: ProgramSectionItem(
-                              title: program.name ?? "لا يوجد اسم",
-                              image: program.image,
-                              onClick: () {
-                                if (program.name == "مجلة بادئة القصص") {
-                                  Get.to(StoryProfile(
-                                    isBrowsing: false,
-                                    celebId: celebId,
-                                  ));
-                                  return;
-                                }
-                                Get.to(CustomSwitchState(
-                                  programID: program.id,
-                                  programTitle: program.name,
-                                ));
-                              },
-                            ),
-                          );
-                        }).toList()),
-                  )
-                : Padding(
-                    padding: EdgeInsets.only(right: 10),
-                    child: Text(
-                      "لا يوجد برامج مشارك فيها",
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  )
+                    );
+                  }).toList(),
+                ),
+              )
+            : Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Text(
+                  "لا يوجد برامج مشارك فيها",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
       ],
     );
   }

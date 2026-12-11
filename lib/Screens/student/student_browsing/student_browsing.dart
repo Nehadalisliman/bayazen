@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_learning/Screens/celebrity/browsing/model/celeb_browse.dart';
 import 'package:e_learning/Screens/celebrity/browsing/profile_browsing.dart';
+import 'package:e_learning/Widgets/app_image.dart';
 import 'package:e_learning/core/Services/firebase_service.dart';
 import 'package:e_learning/core/global/globalloading.dart';
 import 'package:e_learning/constants.dart';
@@ -36,41 +37,35 @@ class _StudentBrowsingState extends State<StudentBrowsing> {
     isLoading.value = true;
     try {
       var celebsList = await _firebaseService.getCollection('celebs');
-      if (celebsList.isNotEmpty) {
-        allCelebs.assignAll(celebsList);
-      } else {
-        // Fallback rich demo creators
-        allCelebs.assignAll([
-          {
-            'id': 1,
-            'name': 'د. أحمد الشريف',
-            'spec': 'خبير البرمجة وتطوير الويب',
-            'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500&auto=format&fit=crop',
-            'bio': 'أستاذ علوم الحاسب وتطوير البرمجيات بخبرة أكثر من 10 سنوات.',
-          },
-          {
-            'id': 2,
-            'name': 'م. سارة علي',
-            'spec': 'مهندسة واجهات المستخدم UI/UX',
-            'image': 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=500&auto=format&fit=crop',
-            'bio': 'متخصصة في تصميم التجارب الرقمية وتطبيقات الموبايل الحديثة.',
-          },
-          {
-            'id': 3,
-            'name': 'أ. محمد عبد الله',
-            'spec': 'خبير الذكاء الاصطناعي',
-            'image': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=500&auto=format&fit=crop',
-            'bio': 'باحث في تقنيات الذكاء الاصطناعي وتعلم الآلة.',
-          },
-          {
-            'id': 4,
-            'name': 'د. فاطمة الزهراء',
-            'spec': 'أستاذة قواعد البيانات وData Science',
-            'image': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=500&auto=format&fit=crop',
-            'bio': 'متخصصة في تحليل البيانات وضخامة المعلومات.',
-          },
-        ]);
+      var usersList = await _firebaseService.getCollection('users');
+
+      List<Map<String, dynamic>> combined = [];
+      for (var c in celebsList) {
+        combined.add(c);
       }
+      for (var u in usersList) {
+        if (u['type'] == 'celeb' || u['specialization'] != null || u['occupation'] != null) {
+          if (!combined.any((item) => (item['email'] ?? '').toString().toLowerCase() == (u['email'] ?? '').toString().toLowerCase())) {
+            combined.add(u);
+          }
+        }
+      }
+
+      if (combined.isEmpty) {
+        await _firebaseService.addDocument('celebs', {
+          'id': 1,
+          'name': 'د. أحمد الشريف',
+          'fullname': 'د. أحمد الشريف',
+          'spec': 'خبير البرمجة وتطوير الويب',
+          'occupation': 'خبير البرمجة وتطوير الويب',
+          'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500',
+          'bio': 'أستاذ علوم الحاسب وتطوير البرمجيات بخبرة أكثر من 10 سنوات.',
+        });
+        celebsList = await _firebaseService.getCollection('celebs');
+        combined.assignAll(celebsList);
+      }
+
+      allCelebs.assignAll(combined);
       filteredCelebs.assignAll(allCelebs);
     } catch (e) {
       print("Error loading celebs: $e");
@@ -86,7 +81,7 @@ class _StudentBrowsingState extends State<StudentBrowsing> {
       filteredCelebs.assignAll(
         allCelebs.where((celeb) =>
             (celeb['name'] ?? celeb['fullname'] ?? "").toString().toLowerCase().contains(query.toLowerCase()) ||
-            (celeb['spec'] ?? celeb['occupation'] ?? "").toString().toLowerCase().contains(query.toLowerCase())),
+            (celeb['spec'] ?? celeb['specialization'] ?? celeb['occupation'] ?? "").toString().toLowerCase().contains(query.toLowerCase())),
       );
     }
   }
@@ -192,7 +187,7 @@ class _StudentBrowsingState extends State<StudentBrowsing> {
                     itemBuilder: (context, index) {
                       final item = filteredCelebs[index];
                       final name = item['name'] ?? item['fullname'] ?? "معلم بايزين";
-                      final spec = item['spec'] ?? item['occupation'] ?? "خبير تعليمي";
+                      final spec = item['spec'] ?? item['specialization'] ?? item['occupation'] ?? "خبير تعليمي";
                       final image = item['image'] ?? "";
 
                       return Container(
@@ -214,19 +209,19 @@ class _StudentBrowsingState extends State<StudentBrowsing> {
                             borderRadius: BorderRadius.circular(16.r),
                             onTap: () {
                               Get.to(() => ProfileBrowsingPage(
-                                    celebId: item['id'] ?? 1,
+                                    celebId: item['id'] is int ? item['id'] : int.tryParse(item['id']?.toString() ?? '1') ?? 1,
                                   ));
                             },
                             child: Padding(
                               padding: EdgeInsets.all(12.w),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
-                                    radius: 28.r,
-                                    backgroundColor: primaryColor.withOpacity(0.08),
-                                    backgroundImage: image.isNotEmpty
-                                        ? NetworkImage(image)
-                                        : const AssetImage('assets/user.png') as ImageProvider,
+                                  AppImage(
+                                    imageUrl: image,
+                                    width: 56.r,
+                                    height: 56.r,
+                                    borderRadius: BorderRadius.circular(28.r),
+                                    fit: BoxFit.cover,
                                   ),
                                   SizedBox(width: 14.w),
                                   Expanded(

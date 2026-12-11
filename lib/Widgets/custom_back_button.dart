@@ -13,30 +13,26 @@ class CustomBackButton extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onPressed ?? () {
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        } else {
-          Get.back();
-        }
+        Get.back();
       },
       child: Center(
         child: Container(
           padding: EdgeInsets.all(8.w),
           decoration: BoxDecoration(
-            color: Colors.grey.shade100,
+            color: Colors.grey.shade900,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 4,
+                color: Colors.black.withOpacity(0.3),
+                blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
             ],
           ),
           child: Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 15.sp,
-            color: color ?? Colors.black87,
+            Icons.arrow_back_ios_rounded,
+            size: 16.sp,
+            color: color ?? Colors.white,
           ),
         ),
       ),

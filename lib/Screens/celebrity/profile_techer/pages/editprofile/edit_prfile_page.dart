@@ -6,6 +6,8 @@ import 'package:e_learning/constants.dart';
 import 'package:e_learning/Widgets/custom_text_field.dart';
 import 'package:e_learning/Widgets/custom_elevated_button.dart';
 import 'package:e_learning/Widgets/custom_back_button.dart';
+import 'package:e_learning/core/Services/firebase_service.dart';
+import 'package:e_learning/core/shared_pref.dart';
 
 class EditProfilePage extends StatefulWidget {
   final CelebController? getProfile;
@@ -135,17 +137,57 @@ class _EditProfilePageState extends State<EditProfilePage> {
               width: double.infinity,
               height: 48.h,
               child: customElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   celebController.celebrityResponseModel.name = nameController.text;
                   celebController.celebrityResponseModel.specialization = specController.text;
                   celebController.celebrityResponseModel.bio = bioController.text;
                   celebController.update();
+
+                  try {
+                    final fbService = FirebaseService();
+                    final myUid = fbService.currentUser?.uid;
+                    final email = SharedPrefHelper.getPref('email') ?? fbService.currentUser?.email;
+
+                    var celebs = await fbService.getCollection('celebs');
+                    String? docId;
+                    for (var c in celebs) {
+                      if ((myUid != null && c['id'] == myUid) ||
+                          (email != null && (c['email'] ?? '').toString().toLowerCase() == email.toLowerCase())) {
+                        docId = c['documentId'] ?? c['id'];
+                        break;
+                      }
+                    }
+                    if (docId != null) {
+                      await fbService.updateDocument('celebs', docId, {
+                        'name': nameController.text,
+                        'fullname': nameController.text,
+                        'specialization': specController.text,
+                        'occupation': specController.text,
+                        'bio': bioController.text,
+                      });
+                    } else if (myUid != null) {
+                      await fbService.addDocument('celebs', {
+                        'id': myUid,
+                        'email': email ?? '',
+                        'name': nameController.text,
+                        'fullname': nameController.text,
+                        'specialization': specController.text,
+                        'occupation': specController.text,
+                        'bio': bioController.text,
+                      });
+                    }
+                  } catch (e) {
+                    debugPrint("Error updating profile in Firebase: $e");
+                  }
+
+                  celebController.getCelebrityProfile();
+
                   Get.snackbar(
                     "نجاح",
-                    "تم تحديث الملف الشخصي بنجاح",
+                    "تم تحديث الملف الشخصي وحفظه بالفايربيز بنجاح",
                     backgroundColor: Colors.green,
                     colorText: Colors.white,
-                    icon: const Icon(Icons.check, color: Colors.white),
+                    icon: const Icon(Icons.check_circle_rounded, color: Colors.white),
                   );
                   Get.back();
                 },

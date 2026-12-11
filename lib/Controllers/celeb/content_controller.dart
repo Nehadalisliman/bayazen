@@ -142,8 +142,40 @@ class ContentController extends GetxController {
     }
   }
 
-  Future<void> fetchImageFromServer(dynamic data) async {}
-  Future<void> fetchVideoFromServer(dynamic data) async {}
+  Future<void> fetchImageFromServer(dynamic data) async {
+    try {
+      if (data != null && data.toString().isNotEmpty) {
+        String imageUrl = data.toString();
+        var response = await Dio().get(imageUrl, options: Options(responseType: ResponseType.bytes));
+        Uint8List bytes = Uint8List.fromList(response.data as List<int>);
+        String tempPath = (await getTemporaryDirectory()).path;
+        File imageFile = File('$tempPath/celeb_image.png');
+        await imageFile.writeAsBytes(bytes);
+        myimageFile = imageFile;
+        update();
+      }
+    } catch (e) {
+      log("Fetch image error: $e");
+    }
+  }
+
+  Future<void> fetchVideoFromServer(dynamic data) async {
+    try {
+      if (data != null && data.toString().isNotEmpty) {
+        String videoUrl = data.toString();
+        var response = await Dio().get(videoUrl, options: Options(responseType: ResponseType.bytes));
+        Uint8List bytes = Uint8List.fromList(response.data as List<int>);
+        String tempPath = (await getTemporaryDirectory()).path;
+        File videoFile = File('$tempPath/celeb_video.mp4');
+        await videoFile.writeAsBytes(bytes);
+        myvideoFile = videoFile;
+        update();
+      }
+    } catch (e) {
+      log("Fetch video error: $e");
+    }
+  }
+
   Future<void> updateCelebProfile({
     dynamic data,
     dynamic education,
@@ -159,5 +191,41 @@ class ContentController extends GetxController {
     dynamic name,
     dynamic personal_vid,
     dynamic context,
-  }) async {}
+  }) async {
+    isUploading.value = true;
+    update();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      int? celebId = prefs.getInt('id');
+      String? token = prefs.getString('token');
+
+      Map<String, dynamic> updateData = {
+        if (name != null) 'name': name,
+        if (spec != null) 'spec': spec,
+        if (bio != null) 'bio': bio,
+        if (education != null) 'education': education,
+        if (experience != null) 'experience': experience,
+        if (skills != null) 'skills': skills,
+        if (interests != null) 'interests': interests,
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
+
+      if (celebId != null) {
+        await _firebaseService.updateDocument('celebs', celebId.toString(), updateData);
+      } else {
+        var currentUser = _firebaseService.currentUser;
+        if (currentUser != null) {
+          await _firebaseService.saveDocument('celebs', currentUser.uid, updateData);
+        }
+      }
+
+      FlashHelper().successBar(message: "تم تحديث معلومات الملف الشخصي بنجاح");
+    } catch (e) {
+      FlashHelper().errorBar(message: "حدث خطأ أثناء تحديث الملف الشخصي: $e");
+    } finally {
+      isUploading.value = false;
+      update();
+    }
+  }
 }

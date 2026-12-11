@@ -9,6 +9,7 @@ import 'package:e_learning/core/shared_pref.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../student_courses_screen.dart';
 
 class UpdateStudentScreen extends StatefulWidget {
   UpdateStudentScreen({Key? key}) : super(key: key);
@@ -30,11 +31,11 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
           backgroundColor: Colors.white,
           elevation: 0.5,
           title: Text(
-            "الصفحة الشخصية",
+            "حسابي والشهادات",
             style: TextStyle(
                 color: Colors.black87,
                 fontWeight: FontWeight.bold,
-                fontSize: 18.sp,
+                fontSize: 16.sp,
                 fontFamily: 'Janna LT Regular'),
           ),
           centerTitle: true,
@@ -65,7 +66,7 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
                 ),
                 SizedBox(height: 6.h),
                 Text(
-                  "قم بتسجيل الدخول للوصول إلى ملفك الشخصي ومتابعة دوراتك التعليمية.",
+                  "قم بتسجيل الدخول للوصول إلى ملفك الشخصي ومتابعة دوراتك وشهاداتك.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12.sp,
@@ -107,20 +108,7 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        title: Text(
-          "الصفحة الشخصية",
-          style: TextStyle(
-              color: Colors.black87,
-              fontWeight: FontWeight.bold,
-              fontSize: 18.sp,
-              fontFamily: 'Janna LT Regular'),
-        ),
-        centerTitle: true,
-      ),
+      backgroundColor: const Color(0xFFF4F6F9),
       body: SafeArea(
         child: RefreshIndicator(
           color: primaryColor,
@@ -130,7 +118,6 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
           },
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
             children: [
               Obx(() {
                 if (controller.isProfileLoading.value) {
@@ -140,161 +127,226 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
                   );
                 }
 
+                final name = controller.profileModel.name ?? "Nehad Ali";
+                final email = controller.profileModel.email ?? "منصة بيازين";
+                final image = controller.profileModel.image;
+
                 return Column(
                   children: [
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 20.w),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                          colors: [
-                            primaryColor.withOpacity(0.12),
-                            primaryColor.withOpacity(0.03),
-                            Colors.white,
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
+                    // Top Sky Blue Header Banner & Overlapping Profile Card (Matching Reference Image)
+                    Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          height: 150.h,
+                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                          decoration: BoxDecoration(
+                            color: primaryColor,
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(30.r),
+                              bottomRight: Radius.circular(30.r),
+                            ),
                           ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Stack(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              CircleAvatar(
-                                radius: 55.r,
-                                backgroundColor: Colors.white,
-                                backgroundImage: controller.profileModel.image != "" &&
-                                        controller.profileModel.image != null
-                                    ? Image.network(controller.profileModel.image!).image
-                                    : Image.asset("assets/biz.png").image,
-                              ),
-                              Positioned(
-                                bottom: 0,
-                                left: 0,
-                                child: Container(
-                                  padding: EdgeInsets.all(6.w),
-                                  decoration: const BoxDecoration(
-                                    color: primaryColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.verified, color: Colors.white, size: 16),
+                              Text(
+                                "حسابي والشهادات",
+                                style: TextStyle(
+                                  fontSize: 17.sp,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Janna LT Regular',
+                                  color: Colors.white,
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: 14.h),
+                        ),
+                        Positioned(
+                          top: 60.h,
+                          left: 16.w,
+                          right: 16.w,
+                          child: Container(
+                            padding: EdgeInsets.all(16.w),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.06),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                CircleAvatar(
+                                  radius: 38.r,
+                                  backgroundColor: Colors.grey.shade200,
+                                  backgroundImage: image != "" && image != null
+                                      ? Image.network(image).image
+                                      : Image.asset("assets/biz.png").image,
+                                ),
+                                SizedBox(height: 10.h),
+                                Text(
+                                  name,
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'Janna LT Regular',
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                SizedBox(height: 2.h),
+                                Text(
+                                  email,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    fontFamily: 'Janna LT Regular',
+                                    color: Colors.grey.shade500,
+                                  ),
+                                ),
+                                SizedBox(height: 14.h),
+                                const Divider(height: 1),
+                                SizedBox(height: 12.h),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    _buildStatColumn("عدد النقاط", "1250"),
+                                    _buildVerticalDivider(),
+                                    _buildStatColumn("الكورسات", "2"),
+                                    _buildVerticalDivider(),
+                                    _buildStatColumn("الشهادات", "2"),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: 180.h), // Space for overlapping card
+
+                    // Section: الشهادات المعتمدة (Certified Certificates)
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            controller.profileModel.name ?? "طالب بايزين",
+                            "الشهادات المعتمدة",
                             style: TextStyle(
-                              fontSize: 17.sp,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.bold,
                               fontFamily: 'Janna LT Regular',
                               color: Colors.black87,
                             ),
                           ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            controller.profileModel.email ?? "",
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontFamily: 'Janna LT Regular',
-                              color: Colors.grey.shade500,
+                          SizedBox(height: 12.h),
+                          Row(
+                            children: [
+                              Expanded(child: _buildCertificateCard("شهادة دورة Flutter", "PDF")),
+                              SizedBox(width: 12.w),
+                              Expanded(child: _buildCertificateCard("شهادة علوم البيانات", "PDF")),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: 20.h),
+
+                    // Section: Settings & Actions
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.03),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
+                              child: Text(
+                                "Settings",
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Janna LT Regular',
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ),
+                            _buildActionTile(
+                              icon: Icons.favorite_rounded,
+                              title: "دوراتي المفضلة",
+                              color: Colors.red,
+                              onTap: () {
+                                Get.to(() => const StudentCoursesScreen(initialTabIndex: 2));
+                              },
+                            ),
+                            Divider(height: 1, indent: 50.w, endIndent: 16.w),
+                            _buildActionTile(
+                              icon: Icons.settings_outlined,
+                              title: "المتابعة وإدارة الحساب",
+                              onTap: () {
+                                Get.to(() => UpdateProfile(
+                                      email: controller.profileModel.email,
+                                      image: controller.profileModel.image,
+                                      name: controller.profileModel.name,
+                                      occupation: controller.profileModel.occupation,
+                                      bio: controller.profileModel.bio,
+                                    ));
+                              },
+                            ),
+                            Divider(height: 1, indent: 50.w, endIndent: 16.w),
+                            _buildActionTile(
+                              icon: Icons.tune_rounded,
+                              title: "الموافقة والتفضيلات",
+                              onTap: () {},
+                            ),
+                            Divider(height: 1, indent: 50.w, endIndent: 16.w),
+                            _buildActionTile(
+                              icon: Icons.public_rounded,
+                              title: "المواصة واللغة",
+                              onTap: () {},
+                            ),
+                            Divider(height: 1, indent: 50.w, endIndent: 16.w),
+                            _buildActionTile(
+                              icon: Icons.admin_panel_settings_outlined,
+                              title: "تسجيل الدخول كمؤثر / معلم",
+                              onTap: () {
+                                Get.to(() => LoginCelebrityScreen());
+                              },
+                            ),
+                            Divider(height: 1, indent: 50.w, endIndent: 16.w),
+                            _buildActionTile(
+                              icon: Icons.logout_rounded,
+                              title: "تسجيل الخروج",
+                              color: Colors.red.shade700,
+                              onTap: () {
+                                SharedPrefHelper.clear();
+                                Get.offAll(() => LoginStudent());
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    SizedBox(height: 16.h),
-                    Container(
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          _buildInfoRow(Icons.work_outline, "الوظيفة", controller.profileModel.occupation ?? "غير محدد"),
-                          Divider(height: 24.h),
-                          _buildInfoRow(Icons.description_outlined, "السيرة الذاتية", controller.profileModel.bio ?? "لا توجد سيرة ذاتية"),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    // Stats Row
-                    Row(
-                      children: [
-                        _buildStatCard("الدورات", "4", Icons.book_outlined),
-                        SizedBox(width: 12.w),
-                        _buildStatCard("الساعات", "24h", Icons.access_time),
-                        SizedBox(width: 12.w),
-                        _buildStatCard("الشهادات", "2", Icons.workspace_premium_outlined),
-                      ],
-                    ),
-                    SizedBox(height: 24.h),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          _buildActionTile(
-                            icon: Icons.edit_outlined,
-                            title: "تعديل الملف الشخصي",
-                            onTap: () {
-                              Get.to(() => UpdateProfile(
-                                    email: controller.profileModel.email,
-                                    image: controller.profileModel.image,
-                                    name: controller.profileModel.name,
-                                    occupation: controller.profileModel.occupation,
-                                    bio: controller.profileModel.bio,
-                                  ));
-                            },
-                          ),
-                          Divider(height: 1, indent: 56.w, endIndent: 16.w),
-                          _buildActionTile(
-                            icon: Icons.admin_panel_settings_outlined,
-                            title: "تسجيل الدخول كمؤثر / معلم",
-                            onTap: () {
-                              Get.to(() => LoginCelebrityScreen());
-                            },
-                          ),
-                          Divider(height: 1, indent: 56.w, endIndent: 16.w),
-                          _buildActionTile(
-                            icon: Icons.logout,
-                            title: "تسجيل الخروج",
-                            color: Colors.red.shade700,
-                            onTap: () {
-                              SharedPrefHelper.clear();
-                              Get.offAll(() => LoginStudent());
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
+
                     SizedBox(height: 30.h),
                   ],
                 );
@@ -306,89 +358,108 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: Colors.grey.shade200, width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+  Widget _buildStatColumn(String label, String value) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 15.sp,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'Janna LT Regular',
+            color: Colors.black87,
+          ),
         ),
-        child: Column(
-          children: [
-            Icon(icon, color: primaryColor, size: 18.sp),
-            SizedBox(height: 4.h),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Janna LT Regular',
-                color: Colors.black87,
-              ),
-            ),
-            SizedBox(height: 1.h),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 10.sp,
-                fontFamily: 'Janna LT Regular',
-                color: Colors.grey.shade500,
-              ),
-            ),
-          ],
+        SizedBox(height: 2.h),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10.sp,
+            fontFamily: 'Janna LT Regular',
+            color: Colors.grey.shade500,
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontFamily: 'Janna LT Regular',
-                  color: Colors.grey.shade500,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 3.h),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontFamily: 'Janna LT Regular',
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
+  Widget _buildVerticalDivider() {
+    return Container(
+      height: 25.h,
+      width: 1,
+      color: Colors.grey.shade200,
+    );
+  }
+
+  Widget _buildCertificateCard(String title, String fileType) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Colors.grey.shade200, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-        ),
-        SizedBox(width: 12.w),
-        Container(
-          padding: EdgeInsets.all(10.w),
-          decoration: BoxDecoration(
-            color: primaryColor.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(12.r),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(Icons.picture_as_pdf_rounded, color: Colors.red.shade600, size: 22.sp),
           ),
-          child: Icon(icon, color: primaryColor, size: 22.sp),
-        ),
-      ],
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Janna LT Regular',
+                    color: Colors.black87,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  "شهادة معتمدة • PDF",
+                  style: TextStyle(
+                    fontSize: 9.5.sp,
+                    fontFamily: 'Janna LT Regular',
+                    color: Colors.grey.shade500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          InkWell(
+            onTap: () {
+              Get.snackbar("تحميل الشهادة", "جاري تحميل الشهادة بصيغة PDF...", backgroundColor: Colors.green, colorText: Colors.white);
+            },
+            borderRadius: BorderRadius.circular(8.r),
+            child: Container(
+              padding: EdgeInsets.all(6.w),
+              decoration: BoxDecoration(
+                color: Colors.green.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.download_rounded, color: Colors.green.shade700, size: 16.sp),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -398,41 +469,30 @@ class _UpdateStudentScreenState extends State<UpdateStudentScreen> {
     required VoidCallback onTap,
     Color? color,
   }) {
-    final tileColor = color ?? primaryColor;
+    final defaultColor = color ?? Colors.black87;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(18.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           child: Row(
             children: [
-              Container(
-                padding: EdgeInsets.all(8.w),
-                decoration: BoxDecoration(
-                  color: tileColor.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(icon, color: tileColor, size: 20.sp),
-              ),
+              Icon(icon, color: defaultColor, size: 20.sp),
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13.sp,
-                    fontFamily: 'Janna LT Regular',
+                    fontSize: 12.5.sp,
                     fontWeight: FontWeight.w600,
-                    color: tileColor,
+                    fontFamily: 'Janna LT Regular',
+                    color: defaultColor,
                   ),
                 ),
               ),
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 12.sp,
-                color: tileColor.withOpacity(0.5),
-              ),
+              Icon(Icons.arrow_forward_ios_rounded, color: Colors.grey.shade400, size: 14.sp),
             ],
           ),
         ),

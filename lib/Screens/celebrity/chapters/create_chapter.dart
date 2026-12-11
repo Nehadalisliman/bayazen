@@ -113,33 +113,48 @@ class _CreateChapterState extends State<CreateChapter> {
                     return null;
                   },
                 ),
-                SizedBox(height: 24.h),
-                GetBuilder<CelebController>(
-                  builder: (controller) => celebController.isCreateChapterLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : SizedBox(
-                          width: double.infinity,
-                          height: 48.h,
-                          child: customElevatedButton(
-                            onPressed: () {
-                              if (_formKey.currentState!.validate()) {
-                                _formKey.currentState?.save();
-                                celebController.createChapter(
-                                  title: chapterTitle.text,
-                                  description: chapterDescription.text,
-                                  libraryID: widget.libararyId,
-                                  libraryName: widget.libName,
-                                  programID: widget.programId,
-                                  context: context,
-                                );
-                              }
-                            },
-                            text: 'حفظ الفصل',
-                          ),
-                        ),
-                ),
+                SizedBox(height: 10.h),
               ],
             ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
+          child: GetBuilder<CelebController>(
+            builder: (controller) => celebController.isCreateChapterLoading
+                ? const Center(child: CircularProgressIndicator())
+                : SizedBox(
+                    width: double.infinity,
+                    height: 48.h,
+                    child: customElevatedButton(
+                      onPressed: () {
+                        if (_formKey.currentState!.validate()) {
+                          _formKey.currentState?.save();
+                          celebController.createChapter(
+                            title: chapterTitle.text,
+                            description: chapterDescription.text,
+                            libraryID: widget.libararyId,
+                            libraryName: widget.libName,
+                            programID: widget.programId,
+                            context: context,
+                          );
+                        }
+                      },
+                      text: 'حفظ الفصل',
+                    ),
+                  ),
           ),
         ),
       ),

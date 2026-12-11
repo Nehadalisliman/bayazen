@@ -41,6 +41,12 @@ class CelebController extends GetxController with StateMixin {
   RxDouble uploadValue = RxDouble(0);
   RxString uploadString = RxString('');
   RxBool isVideoUploading = RxBool(false);
+  RxInt currentTab = 0.obs;
+
+  void changeTab(int index) {
+    currentTab.value = index;
+    update();
+  }
 
   @override
   void onInit() {
@@ -72,30 +78,24 @@ class CelebController extends GetxController with StateMixin {
     int? chapterID,
     required BuildContext context,
   }) async {
-    dio_package.FormData formData = dio_package.FormData.fromMap({
-      'programId': programId,
-      'library': library_title,
-      'chapter': chapter,
-      'title': title,
-      'description': description,
-      "video": await dio_package.MultipartFile.fromFile(videoPath, filename: 'video.mp4'),
-    });
     isVideoUploading.value = true;
     try {
-      final response = await HelperDio.post(
-        endpoint: "video/save",
-        data: formData,
-        token: userToken,
-      );
-      if (response.statusCode == 200) {
-        isVideoUploading.value = false;
-        FlashHelper().successBar(message: "تم الارسال بنجاح");
-        Get.offAll(() => CelebBottomNavBar());
-      }
-    } on DioException catch (e) {
-      log(e.response?.data['message']);
-      FlashHelper().errorBar(message: e.response?.data['message']);
+      final firebaseService = FirebaseService();
+      await firebaseService.addDocument('videos', {
+        'title': title ?? 'درس فيديو جديد',
+        'description': description ?? '',
+        'chapter': chapter ?? 'الفصل الأول',
+        'library': library_title ?? 'المكتبة العامة',
+        'programId': programId ?? 1,
+        'link': videoPath,
+        'createdAt': DateTime.now().toIso8601String(),
+      });
       isVideoUploading.value = false;
+      FlashHelper().successBar(message: "تم رفع وحفظ الفيديو بنجاح");
+      Get.back();
+    } catch (e) {
+      isVideoUploading.value = false;
+      FlashHelper().errorBar(message: "خطأ في رفع الفيديو: $e");
     }
   }
 
@@ -262,35 +262,31 @@ class CelebController extends GetxController with StateMixin {
       isLibararyCreateLoading = true;
       update();
 
-      final response = await HelperDio.post(
-        endpoint: 'library/save',
-        data: {
-          "programId": programId,
-          "title": title,
-          "description": description,
-        },
-        token: userToken,
-      );
-      print(response.data);
-      if (response.statusCode == 200) {
-        isLibararyCreateLoading = false;
-        try {
-          final firebaseService = FirebaseService();
-          await firebaseService.addDocument('libraries', {
-            'title': title,
-            'description': description,
-            'programId': programId,
-          });
-        } catch (_) {}
-        Navigator.pop(context);
-        getLibraries(programId: programId);
-        update();
-      }
-    } on DioException catch (e) {
+      final firebaseService = FirebaseService();
+      var currentUser = firebaseService.currentUser;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? savedEmail = prefs.getString('email');
+      String currentEmail = (savedEmail ?? currentUser?.email ?? '').toLowerCase();
+      String currentUid = currentUser?.uid ?? '';
+
+      await firebaseService.addDocument('libraries', {
+        'title': title,
+        'description': description,
+        'programId': programId,
+        'teacherEmail': currentEmail,
+        'teacherUid': currentUid,
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+
+      isLibararyCreateLoading = false;
+      FlashHelper().successBar(message: "تم حفظ المكتبة بنجاح");
+      Navigator.pop(context);
+      await getLibraries(programId: programId);
+      update();
+    } catch (e) {
       isLibararyCreateLoading = false;
       update();
-
-      log(e.response!.data);
+      log("Error creating library: $e");
     }
   }
 
@@ -347,37 +343,49 @@ class CelebController extends GetxController with StateMixin {
   // ignore: missing_return
   List<LibraryModel2> libraryListOBX = [];
   bool isLibararyLoading = false;
-  // List<LibraryResponse> libraryList = [];
   Future<void> getLibraries({required int programId}) async {
     isLibararyLoading = true;
     update();
     try {
-      final response = await HelperDio.get(
-        endpoint: "libraries",
-        data: {
-          "programId": programId,
-        },
-        token: userToken,
-      );
-      if (response.statusCode == 200 && response.data != null) {
-        List librariesData = response.data['libraries'] ?? [];
-        libraryListOBX.clear();
-        librariesData.forEach(
-          (chapter) {
-            libraryListOBX.add(LibraryModel2.fromJson(chapter));
-          },
-        );
-        isLibararyLoading = false;
-        update();
-        return;
+      final firebaseService = FirebaseService();
+      var currentUser = firebaseService.currentUser;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? savedEmail = prefs.getString('email');
+      String currentEmail = (savedEmail ?? currentUser?.email ?? '').toLowerCase();
+      String currentUid = currentUser?.uid ?? '';
+
+      var librariesDocs = await firebaseService.getCollection('libraries');
+      libraryListOBX.clear();
+
+      if (librariesDocs.isNotEmpty) {
+        for (var lib in librariesDocs) {
+          String libEmail = (lib['teacherEmail'] ?? '').toString().toLowerCase();
+          String libUid = (lib['teacherUid'] ?? '').toString();
+
+          bool belongsToMe = false;
+          if (currentEmail.isNotEmpty && libEmail == currentEmail) {
+            belongsToMe = true;
+          } else if (currentUid.isNotEmpty && libUid == currentUid) {
+            belongsToMe = true;
+          } else if (libEmail.isEmpty && libUid.isEmpty) {
+            if (currentEmail == 'teacher@gmail.com' || currentEmail.isEmpty) {
+              belongsToMe = true;
+            }
+          }
+
+          if (belongsToMe && lib['title'] != null && lib['title'].toString().isNotEmpty) {
+            libraryListOBX.add(LibraryModel2(
+              id: lib['id'] is int ? lib['id'] : (int.tryParse(lib['id'].toString()) ?? libraryListOBX.length + 1),
+              title: lib['title'],
+              description: lib['description'] ?? '',
+            ));
+          }
+        }
       }
     } catch (e) {
-      log("Libraries API error, loading fallback: $e");
+      log("Error fetching libraries from Firebase: $e");
     }
 
-    libraryListOBX.clear();
-    libraryListOBX.add(LibraryModel2(id: 1, title: "المكتبة البرمجية الأولى"));
-    libraryListOBX.add(LibraryModel2(id: 2, title: "مكتبة تطبيقات الموبايل"));
     isLibararyLoading = false;
     update();
   }
@@ -565,20 +573,12 @@ class CelebController extends GetxController with StateMixin {
 
     try {
       final firebaseService = FirebaseService();
-      var coursesList = await firebaseService.getCollection('courses');
-      if (coursesList.isNotEmpty) {
-        programsData.clear();
-        for (var c in coursesList) {
-          programsData.add(ProgramsHomeData(
-            id: c['id'] is int ? c['id'] : int.tryParse(c['id'].toString()) ?? 1,
-            name: c['name'] ?? c['title'] ?? '',
-            image: c['image'] ?? '',
-            description: c['description'] ?? '',
-          ));
-        }
-      }
-
       var currentUser = firebaseService.currentUser;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? savedEmail = prefs.getString('email');
+      String currentEmail = (savedEmail ?? currentUser?.email ?? '').toLowerCase();
+      String currentUid = currentUser?.uid ?? '';
+
       if (currentUser != null) {
         var userDoc = await firebaseService.getDocument('users', currentUser.uid);
         if (userDoc == null) {
@@ -600,11 +600,43 @@ class CelebController extends GetxController with StateMixin {
           }
         }
       }
+
+      var coursesList = await firebaseService.getCollection('courses');
+      programsData.clear();
+
+      if (coursesList.isNotEmpty) {
+        for (var c in coursesList) {
+          String cTeacherEmail = (c['teacherEmail'] ?? '').toString().toLowerCase();
+          String cTeacherUid = (c['teacherUid'] ?? '').toString();
+          String cInstructor = (c['instructor'] ?? '').toString();
+
+          bool belongsToMe = false;
+          if (currentEmail.isNotEmpty && cTeacherEmail == currentEmail) {
+            belongsToMe = true;
+          } else if (currentUid.isNotEmpty && cTeacherUid == currentUid) {
+            belongsToMe = true;
+          } else if (cTeacherEmail.isEmpty && cTeacherUid.isEmpty) {
+            if (currentEmail == 'teacher@gmail.com' || cInstructor == fullName.value) {
+              belongsToMe = true;
+            }
+          }
+
+          if (belongsToMe) {
+            programsData.add(ProgramsHomeData(
+              id: c['id'] is int ? c['id'] : (int.tryParse(c['id'].toString()) ?? programsData.length + 1),
+              documentId: c['id']?.toString(),
+              name: c['name'] ?? c['title'] ?? '',
+              image: c['image'] ?? '',
+              description: c['description'] ?? '',
+            ));
+          }
+        }
+      }
     } catch (e) {
       log("Firebase celeb programs fetch error: $e");
     }
 
-    if (programsData.isEmpty) {
+    if (programsData.isEmpty && (fullName.value.contains('أحمد الشريف') || FirebaseService().currentUser == null)) {
       programsData.addAll([
         ProgramsHomeData(
           id: 1,
@@ -629,5 +661,66 @@ class CelebController extends GetxController with StateMixin {
 
     isHomeLoading.value = false;
     update();
+  }
+
+  Future<void> deleteCourse(String courseId) async {
+    try {
+      final firebaseService = FirebaseService();
+      var list = await firebaseService.getCollection('courses');
+      for (var doc in list) {
+        if (doc['id'].toString() == courseId || doc['id']?.toString() == courseId) {
+          await firebaseService.deleteDocument('courses', doc['id'].toString());
+        }
+      }
+      await firebaseService.deleteDocument('courses', courseId);
+      getPrograms();
+      FlashHelper().successBar(message: "تم حذف الدورة بنجاح");
+    } catch (e) {
+      FlashHelper().errorBar(message: "خطأ في حذف الدورة");
+    }
+  }
+
+  Future<void> updateCourse({
+    required String courseId,
+    required String name,
+    required String description,
+    required String category,
+    required String level,
+    required String price,
+    required String validity,
+    required String image,
+  }) async {
+    try {
+      final firebaseService = FirebaseService();
+      var list = await firebaseService.getCollection('courses');
+      for (var doc in list) {
+        if (doc['id'].toString() == courseId || doc['id']?.toString() == courseId) {
+          await firebaseService.updateDocument('courses', doc['id'].toString(), {
+            'name': name,
+            'title': name,
+            'description': description,
+            'category': category,
+            'level': level,
+            'price': price,
+            'validity': validity,
+            'image': image,
+          });
+        }
+      }
+      await firebaseService.updateDocument('courses', courseId, {
+        'name': name,
+        'title': name,
+        'description': description,
+        'category': category,
+        'level': level,
+        'price': price,
+        'validity': validity,
+        'image': image,
+      });
+      getPrograms();
+      FlashHelper().successBar(message: "تم تعديل الدورة بنجاح");
+    } catch (e) {
+      FlashHelper().errorBar(message: "خطأ في تعديل الدورة");
+    }
   }
 }
