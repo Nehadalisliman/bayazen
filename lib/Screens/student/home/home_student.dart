@@ -622,42 +622,44 @@ class HomeStudent extends StatelessWidget {
             Text("تقديرات وتقييمات المعلمين لك", style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular')),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text("ممتاز 🌟", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular', color: primaryColor)),
-                SizedBox(width: 8.w),
-                Row(
-                  children: List.generate(5, (index) => const Icon(Icons.star, color: Colors.amber, size: 16)),
-                ),
-              ],
-            ),
-            SizedBox(height: 4.h),
-            Text("آراء وتقديرات أساتذتك عن اجتهادك وأدائك في الدورات", style: TextStyle(fontSize: 11.sp, fontFamily: 'Janna LT Regular', color: Colors.grey.shade600)),
-            SizedBox(height: 14.h),
-            _buildRatingItem("معلم Flutter", "طالب مجتهد جداً، أداء ممتاز في الواجبات والامتحانات.", "5.0"),
-            SizedBox(height: 10.h),
-            _buildRatingItem("أ. خالد الفاروق (معلم علوم البيانات)", "مشاركة فعالة وحرص دائم على الفهم والتطبيق العملي.", "4.9"),
-            SizedBox(height: 16.h),
-            SizedBox(
-              width: double.infinity,
-              height: 42.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                ),
-                onPressed: () {
-                  Get.back();
-                },
-                child: Text("إغلاق", style: TextStyle(fontFamily: 'Janna LT Regular', color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 13.sp)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text("ممتاز 🌟", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular', color: primaryColor)),
+                  SizedBox(width: 8.w),
+                  Row(
+                    children: List.generate(5, (index) => const Icon(Icons.star, color: Colors.amber, size: 16)),
+                  ),
+                ],
               ),
-            ),
-          ],
+              SizedBox(height: 4.h),
+              Text("آراء وتقديرات أساتذتك عن اجتهادك وأدائك في الدورات", style: TextStyle(fontSize: 11.sp, fontFamily: 'Janna LT Regular', color: Colors.grey.shade600)),
+              SizedBox(height: 14.h),
+              _buildRatingItem("معلم Flutter", "طالب مجتهد جداً، أداء ممتاز في الواجبات والامتحانات.", "5.0"),
+              SizedBox(height: 10.h),
+              _buildRatingItem("أ. خالد الفاروق (معلم علوم البيانات)", "مشاركة فعالة وحرص دائم على الفهم والتطبيق العملي.", "4.9"),
+              SizedBox(height: 16.h),
+              SizedBox(
+                width: double.infinity,
+                height: 42.h,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.grey.shade200,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  ),
+                  onPressed: () {
+                    Get.back();
+                  },
+                  child: Text("إغلاق", style: TextStyle(fontFamily: 'Janna LT Regular', color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 13.sp)),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -694,9 +696,13 @@ class HomeStudent extends StatelessWidget {
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-        insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 40.h),
+        insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+        clipBehavior: Clip.antiAlias,
         child: Container(
-          width: 300.w,
+          width: 320.w,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24.r),
@@ -705,7 +711,7 @@ class HomeStudent extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: EdgeInsets.all(20.w),
+                padding: EdgeInsets.all(16.w),
                 decoration: BoxDecoration(
                   color: primaryColor,
                   borderRadius: BorderRadius.only(
@@ -752,50 +758,53 @@ class HomeStudent extends StatelessWidget {
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 14.w),
-                child: Column(
-                  children: [
-                    _buildDrawerItem("الرئيسية", Icons.home_rounded, () {
-                      Get.back();
-                      if (Get.isRegistered<StudentHomeController>()) {
-                        Get.find<StudentHomeController>().changeTab(0);
-                      }
-                    }),
-                    SizedBox(height: 6.h),
-                    _buildDrawerItem("استكشاف الدورات", Icons.search_rounded, () {
-                      Get.back();
-                      Get.to(() => const StudentBrowsing());
-                    }),
-                    SizedBox(height: 6.h),
-                    _buildDrawerItem("إشعاراتي", Icons.notifications_none_rounded, () {
-                      Get.back();
-                      if (Get.isRegistered<StudentHomeController>()) {
-                        Get.find<StudentHomeController>().changeTab(3);
-                      } else {
-                        Get.to(() => const StudentNotificationsScreen());
-                      }
-                    }),
-                    SizedBox(height: 6.h),
-                    _buildDrawerItem("الملف الشخصي", Icons.person_outline_rounded, () {
-                      Get.back();
-                      if (Get.isRegistered<StudentHomeController>()) {
-                        Get.find<StudentHomeController>().changeTab(4);
-                      } else {
-                        Get.to(() => UpdateStudentScreen());
-                      }
-                    }),
-                    const Divider(height: 20),
-                    _buildDrawerItem("تسجيل الدخول كمؤثر / معلم", Icons.admin_panel_settings_outlined, () {
-                      Get.back();
-                      Get.to(() => LoginCelebrityScreen());
-                    }, color: primaryColor),
-                    SizedBox(height: 6.h),
-                    _buildDrawerItem("تسجيل الخروج", Icons.logout_rounded, () {
-                      SharedPrefHelper.clear();
-                      Get.offAll(() => StudentBottomNavBar());
-                    }, color: Colors.red),
-                  ],
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildDrawerItem("الرئيسية", Icons.home_rounded, () {
+                        Get.back();
+                        if (Get.isRegistered<StudentHomeController>()) {
+                          Get.find<StudentHomeController>().changeTab(0);
+                        }
+                      }),
+                      SizedBox(height: 4.h),
+                      _buildDrawerItem("استكشاف الدورات", Icons.search_rounded, () {
+                        Get.back();
+                        Get.to(() => const StudentBrowsing());
+                      }),
+                      SizedBox(height: 4.h),
+                      _buildDrawerItem("إشعاراتي", Icons.notifications_none_rounded, () {
+                        Get.back();
+                        if (Get.isRegistered<StudentHomeController>()) {
+                          Get.find<StudentHomeController>().changeTab(3);
+                        } else {
+                          Get.to(() => const StudentNotificationsScreen());
+                        }
+                      }),
+                      SizedBox(height: 4.h),
+                      _buildDrawerItem("الملف الشخصي", Icons.person_outline_rounded, () {
+                        Get.back();
+                        if (Get.isRegistered<StudentHomeController>()) {
+                          Get.find<StudentHomeController>().changeTab(4);
+                        } else {
+                          Get.to(() => UpdateStudentScreen());
+                        }
+                      }),
+                      const Divider(height: 16),
+                      _buildDrawerItem("تسجيل الدخول كمؤثر / معلم", Icons.admin_panel_settings_outlined, () {
+                        Get.back();
+                        Get.to(() => LoginCelebrityScreen());
+                      }, color: primaryColor),
+                      SizedBox(height: 4.h),
+                      _buildDrawerItem("تسجيل الخروج", Icons.logout_rounded, () {
+                        SharedPrefHelper.clear();
+                        Get.offAll(() => StudentBottomNavBar());
+                      }, color: Colors.red),
+                    ],
+                  ),
                 ),
               ),
             ],
