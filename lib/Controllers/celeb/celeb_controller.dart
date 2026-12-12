@@ -166,7 +166,7 @@ class CelebController extends GetxController with StateMixin {
   // ignore: missing_return
 
   CelebrityResponseModel celebrityResponseModel = CelebrityResponseModel(
-    name: "د. أحمد الشريف",
+    name: 'معلم',
     specialization: "خبير البرمجة وتطوير الويب",
     bio: "أستاذ علوم الحاسب وتطوير البرمجيات بخبرة أكثر من 10 سنوات.",
     image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500",
@@ -204,9 +204,9 @@ class CelebController extends GetxController with StateMixin {
       }
 
       if (matchedCeleb != null) {
-        fullName.value = matchedCeleb['fullname'] ?? matchedCeleb['name'] ?? "د. أحمد الشريف";
+        fullName.value = matchedCeleb['fullname'] ?? matchedCeleb['name'] ?? 'معلم';
         celebrityResponseModel = CelebrityResponseModel(
-          name: matchedCeleb['name'] ?? matchedCeleb['fullname'] ?? "د. أحمد الشريف",
+          name: matchedCeleb['name'] ?? matchedCeleb['fullname'] ?? 'معلم',
           specialization: matchedCeleb['specialization'] ?? matchedCeleb['occupation'] ?? "خبير البرمجة وتطوير الويب",
           bio: matchedCeleb['bio'] ?? "أستاذ علوم الحاسب وتطوير البرمجيات بخبرة أكثر من 10 سنوات.",
           image: matchedCeleb['image'] ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500",
@@ -219,7 +219,7 @@ class CelebController extends GetxController with StateMixin {
     }
 
     celebrityResponseModel = CelebrityResponseModel(
-      name: "د. أحمد الشريف",
+      name: 'معلم',
       specialization: "خبير البرمجة وتطوير الويب",
       bio: "أستاذ علوم الحاسب وتطوير البرمجيات بخبرة أكثر من 10 سنوات.",
       image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500",
@@ -565,7 +565,7 @@ class CelebController extends GetxController with StateMixin {
   }
 
   late ProgramHomeModel programModel;
-  RxString fullName = RxString('د. أحمد الشريف');
+  RxString fullName = RxString('معلم');
   RxList<ProgramsHomeData> programsData = <ProgramsHomeData>[].obs;
   Future<void> getPrograms() async {
     isHomeLoading.value = true;
@@ -636,7 +636,7 @@ class CelebController extends GetxController with StateMixin {
       log("Firebase celeb programs fetch error: $e");
     }
 
-    if (programsData.isEmpty && (fullName.value.contains('أحمد الشريف') || FirebaseService().currentUser == null)) {
+    if (programsData.isEmpty && (fullName.value.contains('معلم') || FirebaseService().currentUser == null)) {
       programsData.addAll([
         ProgramsHomeData(
           id: 1,

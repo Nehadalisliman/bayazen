@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Bayazen Storage rules.
+//
+// Uploads today come from the teacher screens (videos, thumbnails, library
+// files) and from profile photos. Reads must stay public, because course
+// images and lesson videos are shown to signed-out visitors on the browsing
+// screens.
+//
+// Review before deploying: deploying these rules replaces whatever is live
+// now, and Storage is currently blocked by the closed billing account anyway.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // 200 MB ceiling per object; media and documents only.
+    function allowedContent() {
+      return request.resource.size < 200 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType.matches('video/.*')
+            || request.resource.contentType.matches('audio/.*')
+            || request.resource.contentType == 'application/pdf');
+    }
+
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && allowedContent();
+    }
+  }
+}

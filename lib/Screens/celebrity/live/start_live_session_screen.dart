@@ -151,7 +151,7 @@ class _StartLiveSessionScreenState extends State<StartLiveSessionScreen> {
                                   'description': descController.text,
                                   'url': urlController.text,
                                   'isLive': true,
-                                  'instructor': 'د. أحمد الشريف',
+                                  'instructor': 'معلم',
                                 });
                                 Get.snackbar(
                                   "نجاح",

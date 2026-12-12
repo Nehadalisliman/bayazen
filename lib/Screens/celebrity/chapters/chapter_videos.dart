@@ -39,8 +39,29 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
 
   int? lastID;
 
-  final PagingController<int, ChapterVideos> _pagingController =
-      PagingController(firstPageKey: 0);
+  bool _hasMorePages = true;
+
+  late final PagingController<int, ChapterVideos> _pagingController =
+      PagingController<int, ChapterVideos>(
+    getNextPageKey: (state) {
+      if (state.pages.isEmpty) return 0;
+      if (!_hasMorePages) return null;
+      final lastPage = state.pages.last;
+      return lastPage.isEmpty ? null : lastPage.last.id;
+    },
+    fetchPage: _fetchPage,
+  );
+
+  /// Fetches one page of videos. Page key 0 means the first page; any other
+  /// key is the id of the last video already shown.
+  Future<List<ChapterVideos>> _fetchPage(int pageKey) async {
+    final data = widget.isBrowsing!
+        ? await getDataFromApiBrowsing(isFirst: pageKey == 0, lastId: pageKey)
+        : await getDataFromApi(isFirst: pageKey == 0, lastId: pageKey);
+    final items = (data['videos'] as List<ChapterVideos>?) ?? <ChapterVideos>[];
+    _hasMorePages = data['last'] != true;
+    return items;
+  }
 
   int x = 0;
 
@@ -52,7 +73,7 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
         : {"chapterId": widget.chapterId, "onlySome": true, "lastId": lastId};
     var response = await HelperDio.get(
         endpoint: 'video/chapter-videos',
-        data: {"chapterId": widget.chapterId},
+        data: query,
         token: userToken);
 
     if (response.statusCode == 200) {
@@ -101,10 +122,7 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
 
     var response = await HelperDio.get(
         endpoint: 'browse/videos',
-        data: {
-          "chapterId": widget.chapterId,
-          "celebId": widget.celebId,
-        },
+        data: query,
         token: userToken);
 
     if (response.statusCode == 200) {
@@ -128,60 +146,10 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
     }
   }
 
-  Future<void> fetchNewPage() async {
-    bool? last;
-    List<ChapterVideos>? newItems;
-    var data;
-    try {
-      if (lastID == -1) {
-        log("First");
-        data = widget.isBrowsing!
-            ? await getDataFromApiBrowsing(isFirst: true, lastId: 0)
-            : await getDataFromApi(isFirst: true, lastId: 0);
-        last = data['last'];
-        //categories
-        newItems = data['videos'];
-
-        if (last!) {
-          _pagingController.appendLastPage(newItems!);
-          return;
-        }
-        lastID = newItems!.last.id;
-        log("lastID $lastID");
-        _pagingController.appendPage(newItems, lastID);
-        return;
-      }
-
-      // First
-      data = widget.isBrowsing!
-          ? await getDataFromApiBrowsing(isFirst: false, lastId: lastID)
-          : await getDataFromApi(isFirst: false, lastId: lastID);
-      last = data['last'];
-      //categories
-      newItems = data['videos'];
-      if (last!) {
-        log("is Last Page");
-
-        lastID = newItems!.last.id;
-        log("lastID  $lastID");
-        _pagingController.appendLastPage(newItems);
-        return;
-      } else {
-        log("is Not Last Page");
-
-        lastID = newItems!.last.id;
-        log("lastID  $lastID");
-        _pagingController.appendPage(newItems, lastID);
-        return;
-      }
-    } catch (e) {
-      _pagingController.error = e;
-    }
-  }
-
   @override
   void dispose() {
     _pageController?.dispose();
+    _pagingController.dispose();
     super.dispose();
   }
 
@@ -190,11 +158,7 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
     super.initState();
     // getDataFromApi(isFirst: true);
     // getDataFromApiBrowsing(isFirst: true);
-    lastID = -1;
     _pageController = PageController();
-    _pagingController.addPageRequestListener((page) {
-      fetchNewPage();
-    });
   }
 
   var courseWareController = Get.put(CourseWareController());
@@ -241,13 +205,17 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
               onRefresh: () => Future.sync(
                 () {
                   setState(() {
-                    lastID = -1;
+                    _hasMorePages = true;
                     _pagingController.refresh();
                   });
                 },
               ),
-              child: PagedListView<int, ChapterVideos>(
-                  pagingController: _pagingController,
+              child: PagingListener<int, ChapterVideos>(
+                controller: _pagingController,
+                builder: (context, state, fetchNextPage) =>
+                    PagedListView<int, ChapterVideos>(
+                  state: state,
+                  fetchNextPage: fetchNextPage,
                   builderDelegate: PagedChildBuilderDelegate<ChapterVideos>(
                     noItemsFoundIndicatorBuilder: ((context) => Center(
                             child: Text(
@@ -259,7 +227,7 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
                             color: Colors.black,
                           ),
                         ))),
-                    firstPageErrorIndicatorBuilder: ((context) => Center(
+                    firstPageErrorIndicatorBuilder: ((context, error) => Center(
                             child: Text(
                           "حدث خطأ",
                           style: TextStyle(
@@ -269,7 +237,7 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
                             color: Colors.black,
                           ),
                         ))),
-                    newPageErrorIndicatorBuilder: (context) => Center(
+                    newPageErrorIndicatorBuilder: (context, error) => Center(
                         child: Text(
                       "حدث خطأ",
                       style: TextStyle(
@@ -360,7 +328,7 @@ class _ChapterVideosScreenState extends State<ChapterVideosScreen> {
                         ),
                       );
                     },
-                  )),
+                  ))),
             )),
           ],
         ),

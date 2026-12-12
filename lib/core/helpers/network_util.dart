@@ -1,6 +1,8 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:e_learning/core/Services/backend_config.dart';
+import 'package:e_learning/core/Services/firestore_api.dart';
 import 'package:e_learning/Widgets/flushbar_helper.dart';
 import 'package:e_learning/core/helpers/handel_error.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +12,9 @@ class NetworkUtil {
 
   Dio dio = Dio();
   Future<dynamic> post(String url, {dynamic body, encoding}) async {
+    if (Backend.useFirestore) {
+      return _viaFirestore(url, body);
+    }
     SharedPreferences prefs = await SharedPreferences.getInstance();
     int? id = prefs.getInt('id');
     String? token = prefs.getString('token');
@@ -47,6 +52,9 @@ class NetworkUtil {
 
   Future<dynamic> get(String url,
       {Map<String, dynamic>? queryParameters}) async {
+    if (Backend.useFirestore) {
+      return _viaFirestore(url, queryParameters);
+    }
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
     log("TOKEN : $token");
@@ -79,6 +87,19 @@ class NetworkUtil {
       print("errorMessage.AuthService: $error");
       log("errorMessage.AuthService: $error");
       return error;
+    }
+  }
+
+  /// Serves the older controllers from Firestore. It keeps the old return
+  /// contract: a Response on success, or the same "errorMessage.AuthService"
+  /// string the callers already check for on failure.
+  Future<dynamic> _viaFirestore(String url, dynamic body) async {
+    try {
+      return await FirestoreApi.legacy(url, body: body);
+    } catch (e) {
+      final String error = e.toString();
+      log("errorMessage.AuthService: $error");
+      return "errorMessage.AuthService: $error";
     }
   }
 

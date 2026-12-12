@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class FadeInSlide extends StatefulWidget {
@@ -20,6 +22,8 @@ class _FadeInSlideState extends State<FadeInSlide> with SingleTickerProviderStat
   late AnimationController _controller;
   late Animation<double> _opacityAnim;
   late Animation<Offset> _slideAnim;
+  Timer? _failVisibleTimer;
+  bool _forceVisible = false;
 
   @override
   void initState() {
@@ -32,16 +36,29 @@ class _FadeInSlideState extends State<FadeInSlide> with SingleTickerProviderStat
       CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
     _controller.forward();
+
+    // Safety net: if the animation never gets a frame (a background tab, a
+    // throttled browser, a test harness), the content would stay at opacity 0
+    // and the screen would look empty. Show it after the expected duration
+    // regardless of the animation state.
+    _failVisibleTimer = Timer(widget.duration + const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _forceVisible = true);
+    });
   }
 
   @override
   void dispose() {
+    _failVisibleTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_forceVisible) {
+      return widget.child;
+    }
     return FadeTransition(
       opacity: _opacityAnim,
       child: SlideTransition(

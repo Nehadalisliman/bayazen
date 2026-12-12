@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:e_learning/main.dart';
+import 'package:e_learning/Screens/student/student_buttom_nav_bar.dart';
+
+import 'test_utils.dart';
 
 void main() {
-  testWidgets('Bayzin App Smoke Test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('the app shell opens on the student experience', (tester) async {
+    await pumpAppScreen(tester, const StudentBottomNavBar());
 
-    // Verify that app starts up correctly.
-    expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.byType(Scaffold), findsWidgets);
+    expect(find.byType(StudentBottomNavBar), findsOneWidget);
   });
 }

@@ -479,7 +479,7 @@ class _UploadAssignmentScreenState extends State<UploadAssignmentScreen> {
                             'examImage': examImageBase64,
                             'programId': selectedCourse!['id'] ?? 1,
                             'programTitle': selectedCourse!['name'] ?? selectedCourse!['title'] ?? '',
-                            'instructor': 'د. أحمد الشريف',
+                            'instructor': 'معلم',
                             'createdAt': DateTime.now().toIso8601String(),
                           });
 

@@ -54,8 +54,8 @@ class _StudentBrowsingState extends State<StudentBrowsing> {
       if (combined.isEmpty) {
         await _firebaseService.addDocument('celebs', {
           'id': 1,
-          'name': 'د. أحمد الشريف',
-          'fullname': 'د. أحمد الشريف',
+          'name': 'معلم',
+          'fullname': 'معلم',
           'spec': 'خبير البرمجة وتطوير الويب',
           'occupation': 'خبير البرمجة وتطوير الويب',
           'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500',

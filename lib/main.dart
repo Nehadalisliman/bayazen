@@ -6,10 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'core/shared_pref.dart';
+import 'core/Services/seed_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Never leave a blank screen behind a build error: show what went wrong
+  // instead of an empty area, in debug and in release builds alike.
+  ErrorWidget.builder = (FlutterErrorDetails details) => _BuildErrorScreen(
+        message: details.exceptionAsString(),
+      );
   try {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
@@ -26,6 +33,12 @@ void main() async {
   try {
     FirebaseService().initializeCollections();
   } catch (_) {}
+  // Fills an empty database once so the app never opens on empty screens.
+  // Runs after the first frame: seeding must never delay startup, and it
+  // writes nothing if the collections already have content.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    SeedService.seedIfEmpty();
+  });
   try {
     Binding().dependencies();
   } catch (_) {}
@@ -70,6 +83,37 @@ class MyApp extends StatelessWidget {
             home: const StudentBottomNavBar(),
         );
       },
+    );
+  }
+}
+
+
+/// Shown in place of a widget that failed to build. It keeps the rest of the
+/// screen usable and tells the user something went wrong, instead of leaving
+/// an empty white area with no explanation.
+class _BuildErrorScreen extends StatelessWidget {
+  const _BuildErrorScreen({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        color: const Color(0xFFF8F9FA),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'تعذر عرض هذا الجزء من الشاشة.\n$message',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Color(0xFFB3261E),
+            fontSize: 12,
+            fontFamily: 'Janna LT Regular',
+          ),
+        ),
+      ),
     );
   }
 }

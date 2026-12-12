@@ -41,8 +41,23 @@ class _StoryProfileState extends State<StoryProfile>
 
   int? lastID;
 
-  final PagingController<int, StoryModel> _pagingController =
-      PagingController(firstPageKey: 0);
+  bool _hasMorePages = true;
+
+  late final PagingController<int, StoryModel> _pagingController =
+      PagingController<int, StoryModel>(
+    getNextPageKey: (state) {
+      if (state.pages.isEmpty) return 0;
+      if (!_hasMorePages) return null;
+      final lastPage = state.pages.last;
+      return lastPage.isEmpty ? null : lastPage.last.id;
+    },
+    fetchPage: (pageKey) async {
+      final data = await getDataFromApi(isFirst: pageKey == 0, lastId: pageKey);
+      final items = (data['stories'] as List<StoryModel>?) ?? <StoryModel>[];
+      _hasMorePages = data['last'] != true;
+      return items;
+    },
+  );
   int x = 0;
   getDataFromApi({int? lastId, required bool isFirst}) async {
     x++;
@@ -128,60 +143,10 @@ class _StoryProfileState extends State<StoryProfile>
     }
   }
 
-  Future<void> fetchNewPage() async {
-    bool? last;
-    List<StoryModel>? newItems;
-    var data;
-    try {
-      if (lastID == -1) {
-        log("First");
-        data = widget.isBrowsing!
-            ? await getDataFromApiBrowsing(isFirst: true, lastId: 0)
-            : await getDataFromApi(isFirst: true, lastId: 0);
-        last = data['last'];
-        //categories
-        newItems = data['stories'];
-
-        if (last!) {
-          _pagingController.appendLastPage(newItems!);
-          return;
-        }
-        lastID = newItems!.last.id;
-        log("lastID $lastID");
-        _pagingController.appendPage(newItems, lastID);
-        return;
-      }
-
-      // First
-      data = widget.isBrowsing!
-          ? await getDataFromApiBrowsing(isFirst: false, lastId: lastID)
-          : await getDataFromApi(isFirst: false, lastId: lastID);
-      last = data['last'];
-      //categories
-      newItems = data['stories'];
-      if (last!) {
-        log("is Last Page");
-
-        lastID = newItems!.last.id;
-        log("lastID  $lastID");
-        _pagingController.appendLastPage(newItems);
-        return;
-      } else {
-        log("is Not Last Page");
-
-        lastID = newItems!.last.id;
-        log("lastID  $lastID");
-        _pagingController.appendPage(newItems, lastID);
-        return;
-      }
-    } catch (e) {
-      _pagingController.error = e;
-    }
-  }
-
   @override
   void dispose() {
     _pageController.dispose();
+    _pagingController.dispose();
     super.dispose();
   }
 
@@ -190,11 +155,7 @@ class _StoryProfileState extends State<StoryProfile>
     super.initState();
     getDataFromApi(isFirst: true);
 
-    lastID = -1;
     _pageController = PageController();
-    _pagingController.addPageRequestListener((page) {
-      fetchNewPage();
-    });
   }
 
   @override
@@ -239,14 +200,18 @@ class _StoryProfileState extends State<StoryProfile>
               onRefresh: () => Future.sync(
                 () {
                   setState(() {
-                    lastID = -1;
+                    _hasMorePages = true;
                     _pagingController.refresh();
                   });
                 },
               ),
-              child: PagedListView<int, StoryModel>(
-                pagingController: _pagingController,
-                builderDelegate: PagedChildBuilderDelegate<StoryModel>(
+              child: PagingListener<int, StoryModel>(
+                controller: _pagingController,
+                builder: (context, state, fetchNextPage) =>
+                    PagedListView<int, StoryModel>(
+                  state: state,
+                  fetchNextPage: fetchNextPage,
+                  builderDelegate: PagedChildBuilderDelegate<StoryModel>(
                     noItemsFoundIndicatorBuilder: ((context) => Center(
                             child: Text(
                           "لايوجد منشورات",
@@ -257,7 +222,7 @@ class _StoryProfileState extends State<StoryProfile>
                             color: Colors.blue,
                           ),
                         ))),
-                    firstPageErrorIndicatorBuilder: ((context) => Center(
+                    firstPageErrorIndicatorBuilder: ((context, error) => Center(
                             child: Text(
                           "حدث خطأ",
                           style: TextStyle(
@@ -267,7 +232,7 @@ class _StoryProfileState extends State<StoryProfile>
                             color: Colors.red,
                           ),
                         ))),
-                    newPageErrorIndicatorBuilder: (context) => Center(
+                    newPageErrorIndicatorBuilder: (context, error) => Center(
                             child: Text(
                           "حدث خطأ",
                           style: TextStyle(
@@ -411,7 +376,7 @@ class _StoryProfileState extends State<StoryProfile>
                               height: 2.sp)
                         ],
                       );
-                    }),
+                    })),
               ),
             )),
           ],

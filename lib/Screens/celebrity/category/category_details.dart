@@ -51,8 +51,25 @@ class _CategoryDetailsState extends State<CategoryDetails>
 
   RxInt lastID = RxInt(-1);
 
-  final PagingController<int, CourseData> _pagingController =
-      PagingController(firstPageKey: 0);
+  bool _hasMorePages = true;
+
+  late final PagingController<int, CourseData> _pagingController =
+      PagingController<int, CourseData>(
+    getNextPageKey: (state) {
+      if (state.pages.isEmpty) return 0;
+      if (!_hasMorePages) return null;
+      final lastPage = state.pages.last;
+      return lastPage.isEmpty ? null : lastPage.last.id;
+    },
+    fetchPage: (pageKey) async {
+      final data = widget.isBrowsing!
+          ? await getDataFromApiBrowsing(isFirst: pageKey == 0, lastId: pageKey)
+          : await getDataFromApi(isFirst: pageKey == 0, lastId: pageKey);
+      final items = (data['categories'] as List<CourseData>?) ?? <CourseData>[];
+      _hasMorePages = data['last'] != true;
+      return items;
+    },
+  );
   int x = 0;
   List<CourseData> categoryItems = [];
   bool isCourseLoading = false;
@@ -68,9 +85,7 @@ class _CategoryDetailsState extends State<CategoryDetails>
     try {
       var response = await HelperDio.get(
         endpoint: 'courses',
-        data: {
-          "categoryId": widget.categoryId,
-        },
+        data: query,
         token: userToken,
       );
 
@@ -150,62 +165,10 @@ class _CategoryDetailsState extends State<CategoryDetails>
     }
   }
 
-  Future<void> fetchNewPage() async {
-    bool? last;
-    List<CourseData>? newItems;
-    var data;
-    try {
-      if (lastID == -1) {
-        log("First Category Details");
-        data = widget.isBrowsing!
-            ? await getDataFromApiBrowsing(isFirst: true, lastId: 0)
-            : await getDataFromApi(isFirst: true, lastId: 0);
-        last = data['last'];
-        //categories
-        newItems = data['categories'];
-
-        if (last!) {
-          _pagingController.appendLastPage(newItems!);
-          return;
-        }
-        lastID.value = newItems!.last.id!;
-        log("lastID First $lastID");
-        log("newItems.last.id;  ${newItems.last.id}");
-        _pagingController.appendPage(newItems, lastID.value);
-        return;
-      }
-
-      // First
-      data = widget.isBrowsing!
-          ? await getDataFromApiBrowsing(isFirst: false, lastId: lastID.value)
-          : await getDataFromApi(isFirst: false, lastId: lastID.value);
-      last = data['last'];
-      //categories
-      newItems = data['categories'];
-      if (last!) {
-        log("is Last Page");
-
-        lastID.value = newItems!.last.id!;
-        log("lastID  $lastID");
-        log("newItems.last.id;  ${newItems.last.id}");
-        _pagingController.appendLastPage(newItems);
-        return;
-      } else {
-        log("is Not Last Page");
-
-        lastID.value = newItems!.last.id!;
-        log("lastID  $lastID");
-        _pagingController.appendPage(newItems, lastID.value);
-        return;
-      }
-    } catch (e) {
-      _pagingController.error = e;
-    }
-  }
-
   @override
   void dispose() {
     _pageController.dispose();
+    _pagingController.dispose();
     super.dispose();
   }
 
@@ -216,9 +179,6 @@ class _CategoryDetailsState extends State<CategoryDetails>
     getDataFromApiBrowsing(isFirst: true);
     lastID.value = -1;
     _pageController = PageController();
-    _pagingController.addPageRequestListener((page) {
-      fetchNewPage();
-    });
   }
 
   var courseWareController = Get.put(CourseWareController());

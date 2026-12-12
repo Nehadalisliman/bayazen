@@ -421,7 +421,7 @@ class HomeStudent extends StatelessWidget {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 14.w,
         mainAxisSpacing: 14.h,
-        childAspectRatio: 0.82,
+        childAspectRatio: 0.70,
       ),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -531,19 +531,25 @@ class HomeStudent extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
+                          Flexible(
+                            child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Row(
                                 children: [
                                   Icon(Icons.group_rounded, size: 12.sp, color: primaryColor),
                                   SizedBox(width: 4.w),
-                                  Text(
-                                    "$studentCount طالب مسجل",
-                                    style: TextStyle(
-                                      fontSize: 9.5.sp,
-                                      fontFamily: 'Janna LT Regular',
-                                      color: Colors.grey.shade500,
+                                  Flexible(
+                                    child: Text(
+                                      "$studentCount طالب مسجل",
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 9.5.sp,
+                                        fontFamily: 'Janna LT Regular',
+                                        color: Colors.grey.shade500,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -563,6 +569,7 @@ class HomeStudent extends StatelessWidget {
                                 style: TextStyle(fontSize: 9.5.sp, fontFamily: 'Janna LT Regular', color: Colors.grey.shade500),
                               ),
                             ],
+                          ),
                           ),
                           SizedBox(
                             width: double.infinity,
@@ -631,7 +638,7 @@ class HomeStudent extends StatelessWidget {
             SizedBox(height: 4.h),
             Text("آراء وتقديرات أساتذتك عن اجتهادك وأدائك في الدورات", style: TextStyle(fontSize: 11.sp, fontFamily: 'Janna LT Regular', color: Colors.grey.shade600)),
             SizedBox(height: 14.h),
-            _buildRatingItem("د. أحمد الشريف (معلم Flutter)", "طالب مجتهد جداً، أداء ممتاز في الواجبات والامتحانات.", "5.0"),
+            _buildRatingItem("معلم Flutter", "طالب مجتهد جداً، أداء ممتاز في الواجبات والامتحانات.", "5.0"),
             SizedBox(height: 10.h),
             _buildRatingItem("أ. خالد الفاروق (معلم علوم البيانات)", "مشاركة فعالة وحرص دائم على الفهم والتطبيق العملي.", "4.9"),
             SizedBox(height: 16.h),

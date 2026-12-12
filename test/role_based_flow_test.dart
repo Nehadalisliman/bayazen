@@ -1,30 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:e_learning/Screens/student/home/home_student.dart';
-import 'package:e_learning/Screens/home/home_celeb.dart';
+import 'package:e_learning/Screens/celebrity/bottom_nav_bar_screen.dart';
+import 'package:e_learning/Screens/student/student_buttom_nav_bar.dart';
+
+import 'test_utils.dart';
 
 void main() {
-  group('Bayzin Role-Based Access Control & UI Tests', () {
-    testWidgets('Student Flow Test - Verifies student sees student navigation and home', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeStudent(),
-        ),
-      );
+  group('role based entry points', () {
+    testWidgets('student entry builds the student shell', (tester) async {
+      await pumpAppScreen(tester, const StudentBottomNavBar());
 
-      // Verify student home elements
-      expect(find.byType(Scaffold), findsOneWidget);
+      expect(find.byType(StudentBottomNavBar), findsOneWidget);
+      expect(find.byType(CelebBottomNavBar), findsNothing);
+      expect(find.byType(Scaffold), findsWidgets);
     });
 
-    testWidgets('Instructor Flow Test - Verifies instructor sees teacher management features', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeCeleb(),
-        ),
-      );
+    testWidgets('teacher entry builds the teacher shell', (tester) async {
+      await pumpAppScreen(tester, const CelebBottomNavBar());
 
-      // Verify instructor dashboard elements
-      expect(find.byType(Scaffold), findsOneWidget);
+      expect(find.byType(CelebBottomNavBar), findsOneWidget);
+      expect(find.byType(StudentBottomNavBar), findsNothing);
+      expect(find.byType(Scaffold), findsWidgets);
+      // The old hardcoded demo teacher name must never be shown to a real user.
+      expect(find.textContaining('أحمد الشريف'), findsNothing);
     });
   });
 }

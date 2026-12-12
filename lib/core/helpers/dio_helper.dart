@@ -1,16 +1,16 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:e_learning/core/helpers/helper_dio.dart';
 
+/// Old helper kept for the controllers that still call it.
+///
+/// It no longer talks to a hardcoded host: everything goes through
+/// [HelperDio], which reads from Firestore (or from the legacy server when
+/// [Backend.useFirestore] is false).
 class DioHelper {
-  static late Dio dio;
-
-  static init() {
-    print('dioHelper Initialized');
-    dio = Dio(BaseOptions(
-      baseUrl: 'https://bayzin.com/api/',
-      receiveDataWhenStatusError: true,
-    ));
+  static void init() {
+    // Nothing to initialise any more; kept so existing call sites compile.
   }
 
   static Future<dynamic> getData({
@@ -19,28 +19,24 @@ class DioHelper {
     String? token,
     Map<String, dynamic>? data,
   }) async {
-    var headers = {
-      'X-Requested-With': 'XMLHttpRequest',
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token'
-    };
-
     try {
-      return await dio.get(url,
-          queryParameters: query,
-          options: Options(
-            headers: headers,
-          ));
-    } catch (e) {
-      //  log(e.toString());
+      return await HelperDio.get(
+        endpoint: url,
+        data: query ?? data,
+        token: token,
+      );
+    } catch (_) {
       return null;
     }
   }
-  
-Future<void> uploadFileDio(String url, File? file) async {
-  var formData = FormData.fromMap({
-    'file': await MultipartFile.fromFile(file!.path),
-  });
 
-}
+  static Future<void> uploadFileDio(String url, File? file) async {
+    if (file == null) return;
+    await HelperDio.post(
+      endpoint: url,
+      data: FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path),
+      }),
+    );
+  }
 }

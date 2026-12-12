@@ -33,7 +33,7 @@ class _TeacherAnnouncementsScreenState extends State<TeacherAnnouncementsScreen>
     }
 
     final myId = _fb.currentUser?.uid ?? SharedPrefHelper.getPref('email') ?? 'teacher';
-    final myName = SharedPrefHelper.getPref('fullname') ?? 'د. أحمد الشريف';
+    final myName = SharedPrefHelper.getPref('fullname') ?? 'معلم';
 
     await _fb.publishAnnouncement(
       teacherId: myId,

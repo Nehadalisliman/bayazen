@@ -1,32 +1,60 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Safe accessors for locally stored session values.
+///
+/// These are lazy top-level finals: they are only read from
+/// [SharedPrefHelper] when first used, so importing this file before
+/// [SharedPrefHelper.init] has completed is fine. They return null when the
+/// store is not ready yet.
 final userToken = SharedPrefHelper.getPref('token');
 final userID = SharedPrefHelper.getPref('id');
 
 class SharedPrefHelper {
-  static late SharedPreferences sharedPref;
+  static SharedPreferences? _sharedPref;
+
+  /// True once [init] has completed successfully.
+  static bool get isInitialized => _sharedPref != null;
 
   static Future<void> init() async {
-    sharedPref = await SharedPreferences.getInstance();
+    _sharedPref ??= await SharedPreferences.getInstance();
   }
 
   static Future<bool> setStringPref(String key, String value) async {
-    return await sharedPref.setString(key, value);
+    final prefs = _sharedPref;
+    if (prefs == null) return false;
+    return prefs.setString(key, value);
   }
 
   static Future<bool> setIntPref(String key, int value) async {
-    return await sharedPref.setInt(key, value);
+    final prefs = _sharedPref;
+    if (prefs == null) return false;
+    return prefs.setInt(key, value);
   }
 
-  static getPref(String key) {
-    return sharedPref.get(key);
+  /// Reads a stored value, or null when the store is not ready yet.
+  ///
+  /// Never throws: screens are sometimes built before [init] finishes (for
+  /// example when startup is still restoring the session), and a missing
+  /// preference must not take the whole screen down.
+  static dynamic getPref(String key) {
+    final prefs = _sharedPref;
+    if (prefs == null) return null;
+    try {
+      return prefs.get(key);
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<bool> removePref(String key) async {
-    return await sharedPref.remove(key);
+    final prefs = _sharedPref;
+    if (prefs == null) return false;
+    return prefs.remove(key);
   }
 
   static Future<bool> clear() async {
-    return await sharedPref.clear();
+    final prefs = _sharedPref;
+    if (prefs == null) return false;
+    return prefs.clear();
   }
 }

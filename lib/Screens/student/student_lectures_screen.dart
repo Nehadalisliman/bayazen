@@ -45,7 +45,7 @@ class StudentLecturesScreen extends StatelessWidget {
             SizedBox(height: 12.h),
             _buildLiveSessionCard(
               title: "مقدمة في علوم البيانات",
-              instructor: "د. أحمد الشريف",
+              instructor: 'معلم',
               timeBadge: "تبدأ خلال ساعة",
               image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=500",
             ),

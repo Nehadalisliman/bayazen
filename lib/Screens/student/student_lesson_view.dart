@@ -75,7 +75,7 @@ class _StudentLessonViewState extends State<StudentLessonView> {
         actions: [
           IconButton(
             onPressed: () {
-              Get.to(() => StudentChatScreen(teacherId: widget.teacherId, teacherName: "د. أحمد الشريف"));
+              Get.to(() => StudentChatScreen(teacherId: widget.teacherId, teacherName: 'معلم'));
             },
             icon: const Icon(Icons.chat_bubble_rounded, color: primaryColor),
             tooltip: "مراسلة المعلم",
@@ -156,7 +156,7 @@ class _StudentLessonViewState extends State<StudentLessonView> {
                       minimumSize: Size(double.infinity, 44.h),
                     ),
                     onPressed: () {
-                      Get.to(() => StudentChatScreen(teacherId: widget.teacherId, teacherName: "د. أحمد الشريف"));
+                      Get.to(() => StudentChatScreen(teacherId: widget.teacherId, teacherName: 'معلم'));
                     },
                     icon: const Icon(Icons.chat_bubble_outline_rounded, color: primaryColor, size: 18),
                     label: Text("مراسلة المعلم (اسأل دكتور المادة)", style: TextStyle(fontFamily: 'Janna LT Regular', fontSize: 12.sp, color: primaryColor, fontWeight: FontWeight.bold)),

@@ -104,7 +104,7 @@ class _HomeCelebState extends State<HomeCeleb> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              celebController.fullName.value.isNotEmpty ? celebController.fullName.value : 'د. أحمد الشريف',
+                              celebController.fullName.value.isNotEmpty ? celebController.fullName.value : 'معلم',
                               style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular', color: Colors.black87),
                             ),
                             Text(
@@ -299,7 +299,7 @@ class _HomeCelebState extends State<HomeCeleb> {
                                 Expanded(
                                   child: Obx(() {
                                     return Text(
-                                      "${celebController.fullName.value.isNotEmpty ? celebController.fullName.value : 'د. أحمد الشريف'} ✨",
+                                      "${celebController.fullName.value.isNotEmpty ? celebController.fullName.value : 'معلم'} ✨",
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -418,15 +418,20 @@ class _HomeCelebState extends State<HomeCeleb> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    Flexible(
+                      child: Text(
                       'دورات وبرامج المعلم',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'Janna LT Regular',
                         color: Colors.black87,
                       ),
+                      ),
                     ),
+                    SizedBox(width: 8.w),
                     Text(
                       'عرض الكل',
                       style: TextStyle(
@@ -505,7 +510,7 @@ class _HomeCelebState extends State<HomeCeleb> {
   Widget _buildResponsiveProgramsGrid(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     int crossAxisCount = width > 950 ? 4 : (width > 600 ? 3 : 2);
-    double childAspectRatio = width > 950 ? 1.05 : (width > 600 ? 0.98 : 0.90);
+    double childAspectRatio = width > 950 ? 1.05 : (width > 600 ? 0.98 : 0.68);
 
     if (celebController.programsData.isEmpty) {
       return Center(
@@ -647,19 +652,25 @@ class _HomeCelebState extends State<HomeCeleb> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
+                      Flexible(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
                             children: [
                               Icon(Icons.group_rounded, size: 12.sp, color: primaryColor),
                               SizedBox(width: 4.w),
-                              Text(
-                                "$studentCount طالب مسجل",
-                                style: TextStyle(
-                                  fontSize: 9.5.sp,
-                                  fontFamily: 'Janna LT Regular',
-                                  color: Colors.grey.shade500,
+                              Flexible(
+                                child: Text(
+                                  "$studentCount طالب مسجل",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 9.5.sp,
+                                    fontFamily: 'Janna LT Regular',
+                                    color: Colors.grey.shade500,
+                                  ),
                                 ),
                               ),
                             ],
@@ -688,6 +699,7 @@ class _HomeCelebState extends State<HomeCeleb> {
                             ),
                           ),
                         ],
+                      ),
                       ),
                       Row(
                         children: [

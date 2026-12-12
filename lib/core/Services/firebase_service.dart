@@ -82,7 +82,7 @@ class FirebaseService extends GetxService {
           'password': password,
           'type': userType,
           'fullname': userType == 'celeb'
-              ? 'د. أحمد الشريف (معلم)'
+              ? 'معلم'
               : 'أحمد محمد',
           'createdAt': FieldValue.serverTimestamp(),
         };
@@ -1291,8 +1291,8 @@ class FirebaseService extends GetxService {
         List<Map<String, dynamic>> initialCelebs = [
           {
             'id': 1,
-            'name': 'د. أحمد الشريف',
-            'fullname': 'د. أحمد الشريف',
+            'name': 'معلم',
+            'fullname': 'معلم',
             'email': 'teacher@gmail.com',
             'password': '123456',
             'phone': '01099887766',
@@ -1366,7 +1366,7 @@ class FirebaseService extends GetxService {
                 'تعلم أساسيات البرمجة وكتابة الكود باحترافية من الصفر حتى الاحتراف.',
             'image':
                 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=500',
-            'instructor': 'د. أحمد الشريف',
+            'instructor': 'معلم',
             'teacherEmail': 'teacher@gmail.com',
             'teacherId': 'teacher@gmail.com',
             'studentsCount': 0,
@@ -1383,7 +1383,7 @@ class FirebaseService extends GetxService {
                 'دورة شاملة لبناء تطبيقات أندرويد وآي ويو إس باستخدام فلاتر ولغة دارت.',
             'image':
                 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=500',
-            'instructor': 'د. أحمد الشريف',
+            'instructor': 'معلم',
             'teacherEmail': 'teacher@gmail.com',
             'teacherId': 'teacher@gmail.com',
             'studentsCount': 0,

@@ -288,7 +288,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                     children: [
                       Text(c['name'] ?? 'دورة تعليمية', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, fontFamily: 'Janna LT Regular', color: Colors.black87)),
                       SizedBox(height: 2.h),
-                      Text("المعلم: ${c['teacher'] ?? 'د. أحمد الشريف'} • عدد الطلاب: ${c['studentsCount'] ?? 120}", style: TextStyle(fontSize: 10.sp, fontFamily: 'Janna LT Regular', color: Colors.grey.shade500)),
+                      Text("المعلم: ${c['teacher'] ?? 'معلم'} • عدد الطلاب: ${c['studentsCount'] ?? 120}", style: TextStyle(fontSize: 10.sp, fontFamily: 'Janna LT Regular', color: Colors.grey.shade500)),
                     ],
                   ),
                 ),

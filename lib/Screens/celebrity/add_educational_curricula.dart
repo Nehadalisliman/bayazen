@@ -352,7 +352,7 @@ class _AddEducationalCurriculaState extends State<AddEducationalCurricula> {
       String currentEmail = (savedEmail ?? currentUser?.email ?? '').toLowerCase();
       String currentUid = currentUser?.uid ?? '';
 
-      String teacherName = 'د. أحمد الشريف';
+      String teacherName = 'معلم';
       if (Get.isRegistered<CelebController>()) {
         var celebCtrl = Get.find<CelebController>();
         if (celebCtrl.fullName.value.isNotEmpty) {

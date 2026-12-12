@@ -1,0 +1,106 @@
+rules_version = '2';
+
+// Bayazen Firestore rules.
+//
+// Shape of the app's traffic today:
+//   * the student and teacher screens read catalog data (courses, chapters,
+//     videos, categories, libraries, stories, celebs) before sign-in, because
+//     the browsing experience is public;
+//   * everything a person owns (profiles, enrollments, progress, submissions,
+//     ratings, quizzes, certificates, messages, notifications) is read and
+//     written by signed-in users;
+//   * the teacher side writes catalog data.
+//
+// Review before deploying: deploying these rules replaces whatever is live
+// now. Test on a copy of the project first and confirm purchasing and
+// enrollment still work.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Public catalog: readable by everyone, written by signed-in users.
+    match /courses/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /chapters/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /videos/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /libraries/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /stories/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /celebs/{docId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    // Per-user data: signed-in users only.
+    match /enrollments/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /progress/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /submissions/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /ratings/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /quizzes/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /quizResults/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /certificates/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /messages/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /notifications/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /comments/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /assignments/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /announcements/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /liveSessions/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /lessonQuestions/{docId} {
+      allow read, write: if signedIn();
+    }
+    match /students/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    // Anything not listed above stays closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

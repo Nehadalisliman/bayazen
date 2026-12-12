@@ -17,7 +17,7 @@ class StudentChatScreen extends StatefulWidget {
   const StudentChatScreen({
     Key? key,
     this.teacherId = "teacher_01",
-    this.teacherName = "د. أحمد الشريف",
+    this.teacherName = 'معلم',
     this.teacherImage,
     this.teacherSpecialization = "خبير تطوير وبرمجة التطبيقات",
   }) : super(key: key);

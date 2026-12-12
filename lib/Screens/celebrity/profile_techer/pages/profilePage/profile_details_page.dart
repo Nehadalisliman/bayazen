@@ -186,7 +186,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
           return const Center(child: GlobalLoading());
         }
         final profile = celebController.celebrityResponseModel;
-        final name = profile?.name ?? "د. أحمد الشريف";
+        final name = profile?.name ?? 'معلم';
         final spec = profile?.specialization ?? "مطور تطبيقات ومستشار برمجي واكاديمي";
         final bio = profile?.bio ?? "خبير برمجة في تطوير تطبيقات Flutter و Dart لأكثر من 10 سنوات، وتقديم دورات متخصصة في الذكاء الاصطناعي وتطوير الويب.";
         final image = profile?.image;

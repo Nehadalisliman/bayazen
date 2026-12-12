@@ -52,11 +52,33 @@ class _CustomSwitchStateState extends State<CustomSwitchState>
   int activePageIndex = 0;
   int? lastID;
 
-  final PagingController<int, CategoryItem> _pagingCategoryController =
-      PagingController(firstPageKey: 0);
+  late final PagingController<int, CategoryItem> _pagingCategoryController =
+      PagingController<int, CategoryItem>(
+    getNextPageKey: (state) => state.pages.isEmpty ? 0 : null,
+    fetchPage: (pageKey) async {
+      final data = widget.isBrowsing
+          ? await getDataCategoriesFromApiBrowsing(isFirst: pageKey == 0, lastId: pageKey)
+          : await getDataCategoriesFromApi(isFirst: pageKey == 0, lastId: pageKey);
+      final items = (data['categories'] as List<CategoryItem>?) ?? <CategoryItem>[];
+      return items.isEmpty
+          ? [CategoryItem(id: 1, title: widget.programTitle ?? 'الدورة التعليمية')]
+          : items;
+    },
+  );
 
-  final PagingController<int, LibraryItem> _pagingLibraryController =
-      PagingController(firstPageKey: 0);
+  late final PagingController<int, LibraryItem> _pagingLibraryController =
+      PagingController<int, LibraryItem>(
+    getNextPageKey: (state) => state.pages.isEmpty ? 0 : null,
+    fetchPage: (pageKey) async {
+      final data = widget.isBrowsing
+          ? await getDataLibrariesFromApiBrowsing(isFirst: pageKey == 0, lastId: pageKey)
+          : await getDataLibrariesFromApi(isFirst: pageKey == 0, lastId: pageKey);
+      final items = (data['categories'] as List<LibraryItem>?) ?? <LibraryItem>[];
+      return items.isEmpty
+          ? [LibraryItem(id: 1, title: 'مكتبة المراجع والمستندات', description: 'المراجع الشاملة والمذكرات')]
+          : items;
+    },
+  );
 
   List<Map<String, dynamic>> courseVideos = [];
   bool isLoadingVideos = false;
@@ -127,45 +149,6 @@ class _CustomSwitchStateState extends State<CustomSwitchState>
     return await getDataCategoriesFromApi(lastId: lastId, isFirst: isFirst);
   }
 
-  Future<void> fetchNewPageCategories() async {
-    bool? last;
-    List<CategoryItem>? newItems = [];
-    var data;
-
-    try {
-      if (lastID == -1 || lastID == null) {
-        data = widget.isBrowsing
-            ? await getDataCategoriesFromApiBrowsing(isFirst: true, lastId: 0)
-            : await getDataCategoriesFromApi(isFirst: true, lastId: 0);
-        last = data['last'] ?? true;
-        newItems = data['categories'];
-
-        if (last!) {
-          _pagingCategoryController.appendLastPage(newItems!);
-          return;
-        }
-        lastID = newItems!.isNotEmpty ? newItems.last.id : 1;
-        _pagingCategoryController.appendPage(newItems, lastID);
-        return;
-      }
-      data = widget.isBrowsing
-          ? await getDataCategoriesFromApiBrowsing(isFirst: false, lastId: lastID)
-          : await getDataCategoriesFromApi(isFirst: false, lastId: lastID);
-      last = data['last'] ?? true;
-      newItems = data['categories'];
-      if (last!) {
-        lastID = newItems!.isNotEmpty ? newItems.last.id : 1;
-        _pagingCategoryController.appendLastPage(newItems);
-        return;
-      } else {
-        lastID = newItems!.isNotEmpty ? newItems.last.id : 1;
-        _pagingCategoryController.appendPage(newItems, lastID);
-        return;
-      }
-    } catch (e) {
-      _pagingCategoryController.appendLastPage([CategoryItem(id: 1, title: widget.programTitle ?? 'الدورة التعليمية')]);
-    }
-  }
 
   getDataLibrariesFromApiBrowsing({int? lastId, required bool isFirst}) async {
     return await getDataLibrariesFromApi(lastId: lastId, isFirst: isFirst);
@@ -216,45 +199,6 @@ class _CustomSwitchStateState extends State<CustomSwitchState>
     }
   }
 
-  Future<void> fetchNewPageLibraries() async {
-    bool? last;
-    List<LibraryItem>? newItems = [];
-    var data;
-
-    try {
-      if (lastID == -1 || lastID == null) {
-        data = widget.isBrowsing
-            ? await getDataLibrariesFromApiBrowsing(isFirst: true, lastId: 0)
-            : await getDataLibrariesFromApi(isFirst: true, lastId: 0);
-        last = data['last'] ?? true;
-        newItems = data['categories'];
-
-        if (last!) {
-          _pagingLibraryController.appendLastPage(newItems!);
-          return;
-        }
-        lastID = newItems!.isNotEmpty ? newItems.last.id : 1;
-        _pagingLibraryController.appendPage(newItems, lastID);
-        return;
-      }
-      data = widget.isBrowsing
-          ? await getDataLibrariesFromApiBrowsing(isFirst: false, lastId: lastID)
-          : await getDataLibrariesFromApi(isFirst: false, lastId: lastID);
-      last = data['last'] ?? true;
-      newItems = data['categories'];
-      if (last!) {
-        lastID = newItems!.isNotEmpty ? newItems.last.id : 1;
-        _pagingLibraryController.appendLastPage(newItems);
-        return;
-      } else {
-        lastID = newItems!.isNotEmpty ? newItems.last.id : 1;
-        _pagingLibraryController.appendPage(newItems, lastID);
-        return;
-      }
-    } catch (e) {
-      _pagingLibraryController.appendLastPage([LibraryItem(id: 1, title: 'مكتبة المراجع والمستندات', description: 'المراجع الشاملة والمذكرات')]);
-    }
-  }
 
   @override
   void dispose() {
@@ -267,14 +211,7 @@ class _CustomSwitchStateState extends State<CustomSwitchState>
   @override
   void initState() {
     super.initState();
-    lastID = -1;
     _pageController = PageController(initialPage: activePageIndex);
-    _pagingCategoryController.addPageRequestListener((page) {
-      fetchNewPageCategories();
-    });
-    _pagingLibraryController.addPageRequestListener((page) {
-      fetchNewPageLibraries();
-    });
     fetchCourseVideos();
   }
 
@@ -569,9 +506,13 @@ class _CustomSwitchStateState extends State<CustomSwitchState>
                                     });
                                   },
                                 ),
-                                child: PagedListView<int, LibraryItem>(
-                                  pagingController: _pagingLibraryController,
-                                  builderDelegate: PagedChildBuilderDelegate<LibraryItem>(
+                                child: PagingListener<int, LibraryItem>(
+                                  controller: _pagingLibraryController,
+                                  builder: (context, state, fetchNextPage) =>
+                                      PagedListView<int, LibraryItem>(
+                                    state: state,
+                                    fetchNextPage: fetchNextPage,
+                                    builderDelegate: PagedChildBuilderDelegate<LibraryItem>(
                                     noItemsFoundIndicatorBuilder: ((context) => Center(
                                           child: Text(
                                             "لا توجد مكتبات مضافة حالياً",
@@ -590,7 +531,7 @@ class _CustomSwitchStateState extends State<CustomSwitchState>
                                       );
                                     },
                                   ),
-                                ),
+                                )),
                               ),
                             ],
                           ),

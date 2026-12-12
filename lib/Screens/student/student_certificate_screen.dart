@@ -15,7 +15,7 @@ class StudentCertificateScreen extends StatelessWidget {
     Key? key,
     this.studentName = "أحمد محمد",
     this.courseName = "دورة تطوير تطبيقات الموبايل بـ Flutter",
-    this.teacherName = "د. أحمد الشريف",
+    this.teacherName = 'معلم',
     this.issueDate = "2025-05-10",
   }) : super(key: key);
 

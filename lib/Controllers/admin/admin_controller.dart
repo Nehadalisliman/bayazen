@@ -67,7 +67,7 @@ class AdminController extends GetxController {
       var teachers = await _firebaseService.getCollection('celebrities');
       if (teachers.isEmpty) {
         teachers = [
-          {'id': '1', 'name': 'د. أحمد الشريف', 'email': 'ahmed@bayzin.com', 'spec': 'تطوير الويب و Flutter', 'status': 'نشط'},
+          {'id': '1', 'name': 'معلم', 'email': 'ahmed@bayzin.com', 'spec': 'تطوير الويب و Flutter', 'status': 'نشط'},
           {'id': '2', 'name': 'د. مريم العبد الله', 'email': 'mariam@bayzin.com', 'spec': 'الذكاء الاصطناعي', 'status': 'نشط'},
           {'id': '3', 'name': 'أ. خالد الفاروق', 'email': 'khaled@bayzin.com', 'spec': 'علوم البيانات', 'status': 'قيد المراجعة'},
         ];
@@ -89,7 +89,7 @@ class AdminController extends GetxController {
       var courses = await _firebaseService.getCollection('courses');
       if (courses.isEmpty) {
         courses = [
-          {'id': 'c1', 'name': 'دورة Flutter الشاملة', 'teacher': 'د. أحمد الشريف', 'studentsCount': 120},
+          {'id': 'c1', 'name': 'دورة Flutter الشاملة', 'teacher': 'معلم', 'studentsCount': 120},
           {'id': 'c2', 'name': 'مقدمة في علوم البيانات', 'teacher': 'أ. خالد الفاروق', 'studentsCount': 95},
         ];
       }

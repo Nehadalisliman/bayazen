@@ -7,6 +7,8 @@ import 'package:e_learning/core/helpers/size_config.dart';
 import 'package:e_learning/core/shared_pref.dart';
 import 'package:e_learning/main.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:e_learning/Screens/celebrity/profile_techer/pages/editprofile/edit_prfile_page.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
@@ -34,6 +36,7 @@ class _CelebrityProfileState extends State<CelebrityProfile> {
           actions: [
             DropdownButton(items: [
               DropdownMenuItem(
+                  value: 'share',
                   child: Row(
                 children: [
                   customText(
@@ -44,6 +47,7 @@ class _CelebrityProfileState extends State<CelebrityProfile> {
                 ],
               )),
               DropdownMenuItem(
+                  value: 'edit',
                   child: Row(
                 children: [
                   customText(
@@ -53,7 +57,16 @@ class _CelebrityProfileState extends State<CelebrityProfile> {
                   Icon(Icons.edit),
                 ],
               )),
-            ], onChanged: (dynamic val) {}, icon: Icon(Icons.menu_rounded)),
+            ], onChanged: (dynamic val) {
+              if (val == 'share') {
+                Share.share(
+                  'صفحة ${controller.celebrityResponseModel.name} على منصة بيازين التعليمية',
+                  subject: 'بيازين',
+                );
+              } else if (val == 'edit') {
+                Get.to(() => const EditProfilePage());
+              }
+            }, icon: Icon(Icons.menu_rounded)),
             // IconButton(onPressed: (){
             //
             // }, icon: Icon(Icons.menu_rounded))
